@@ -70,8 +70,20 @@
   .gutter div.cur { background:rgba(251,191,36,.18); color:var(--warn); font-weight:700; }
   .k-cur { background:rgba(251,191,36,.16); display:inline-block; min-width:100%; border-radius:3px; }
   /* ---------- file tabs ---------- */
-  .filebar { flex:none; display:flex; align-items:center; gap:6px; overflow-x:auto; padding:8px 10px 0; scrollbar-width:none; }
+  .file-row { flex:none; display:flex; align-items:flex-end; gap:6px; padding:8px 10px 0; }
+  .filebar { flex:1; min-width:0; display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; }
   .filebar::-webkit-scrollbar { display:none; }
+  .io-btns { flex:none; display:flex; align-items:center; gap:5px; padding-bottom:4px; }
+  .io-btn { padding:6px 10px; border-radius:10px; border:1px solid var(--border); background:rgba(255,255,255,.07); color:var(--text); font:700 12px var(--sans); white-space:nowrap; }
+  .io-btn.accent { background:var(--accent); color:var(--on-accent); border-color:transparent; box-shadow:0 2px 10px var(--glow); }
+  .io-btn:active { transform:scale(.96); }
+  .io-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .io-opt { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:13px 14px; border-radius:14px; border:1px solid var(--border); background:rgba(255,255,255,.05); color:var(--text); text-align:left; }
+  .io-opt:active { transform:scale(.98); }
+  .io-opt b { display:block; font-size:14.5px; }
+  .io-opt small { display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+  .io-opt .tag { flex:none; font:700 11px var(--mono); color:var(--accent-2); padding:3px 7px; border-radius:99px; border:1px solid var(--border); }
+  #paste-area { width:100%; min-height:130px; margin-top:10px; padding:12px; border-radius:14px; border:1px solid var(--border); background:rgba(0,0,0,.45); color:var(--text); font:13px/1.5 var(--mono); resize:vertical; }
   .ftab { flex:none; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:12px 12px 0 0; border:1px solid var(--border); border-bottom:0; background:rgba(255,255,255,.04); color:var(--muted); font:600 12.5px var(--mono); }
   .ftab[aria-selected="true"] { background:rgba(8,8,12,.85); color:var(--accent-2); border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); }
   .ftab .fx { font-size:13px; line-height:1; opacity:.65; padding:0 2px; border-radius:4px; }
@@ -213,7 +225,13 @@
 
   <main class="stage" id="stage" data-tab="code">
     <section class="pane" id="pane-code" aria-label="Code editor">
-      <div class="filebar" id="filebar" role="tablist" aria-label="Project files"></div>
+      <div class="file-row">
+        <div class="filebar" id="filebar" role="tablist" aria-label="Project files"></div>
+        <div class="io-btns">
+          <button type="button" class="io-btn" id="btn-import" aria-label="Import code or files" title="Import .klang, .html, .json, or paste">Import</button>
+          <button type="button" class="io-btn accent" id="btn-export" aria-label="Export code or app" title="Export .klang, HTML5 app, .json backup, or copy">Export</button>
+        </div>
+      </div>
       <div class="dbgbar hidden" id="dbgbar" aria-label="Debugger">
         <div class="dbg-row">
           <span class="dbg-pos" id="dbg-pos">Debug ready</span>
@@ -334,6 +352,41 @@
       <button type="button" class="btn ghost" id="trust-cancel" style="flex:1">Cancel</button>
       <button type="button" class="btn ghost" id="trust-worker" style="flex:1">Safe Worker</button>
       <button type="button" class="btn" id="trust-allow" style="flex:1">Allow &amp; Run</button>
+    </div>
+  </div>
+</div>
+<div class="scrim hidden" id="import-scrim" style="z-index:740">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="row" style="justify-content:space-between"><h2 id="import-title">Import</h2><button type="button" class="btn ghost" id="import-close" style="padding:8px 14px">Close</button></div>
+    <p style="margin:6px 0 0;color:var(--muted);font-size:13px">Bring K-Lang scripts, HTML apps, backups, or pasted code into your project.</p>
+    <div class="io-list">
+      <button type="button" class="io-opt" id="imp-klang"><div><b>Open K-Lang file</b><small>Replace the editor with a .klang or .txt file (with Undo)</small></div><span class="tag">.klang</span></button>
+      <button type="button" class="io-opt" id="imp-tab"><div><b>Add file as new tab</b><small>Add a .klang or .txt file into this multi-file project</small></div><span class="tag">+ tab</span></button>
+      <button type="button" class="io-opt" id="imp-html"><div><b>Import HTML file</b><small>Restore an exported K-Lang HTML5 app or convert HTML to K-Lang</small></div><span class="tag">.html</span></button>
+      <button type="button" class="io-opt" id="imp-backup"><div><b>Import backup</b><small>Restore saved projects from a K-Lang .json backup</small></div><span class="tag">.json</span></button>
+      <button type="button" class="io-opt" id="imp-paste-toggle"><div><b>Paste code</b><small>Paste K-Lang or HTML code directly without picking a file</small></div><span class="tag">text</span></button>
+    </div>
+    <div id="paste-box" class="hidden">
+      <textarea id="paste-area" placeholder="Paste K-Lang code here..." spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn ghost" id="paste-newtab" style="flex:1">Add as tab</button>
+        <button type="button" class="btn" id="paste-load" style="flex:1">Load in editor</button>
+      </div>
+    </div>
+    <input type="file" id="imp-klang-file" accept=".klang,.txt,text/plain" class="hidden">
+    <input type="file" id="imp-tab-file" accept=".klang,.txt,text/plain" class="hidden">
+  </div>
+</div>
+
+<div class="scrim hidden" id="export-scrim" style="z-index:740">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="row" style="justify-content:space-between"><h2 id="export-title">Export</h2><button type="button" class="btn ghost" id="export-close" style="padding:8px 14px">Close</button></div>
+    <p style="margin:6px 0 0;color:var(--muted);font-size:13px">Download your current file, a standalone HTML5 app, a full backup, or copy code.</p>
+    <div class="io-list">
+      <button type="button" class="io-opt" id="exp-klang"><div><b>Download current file</b><small id="exp-klang-sub">Save active file as .klang</small></div><span class="tag">.klang</span></button>
+      <button type="button" class="io-opt" id="exp-html"><div><b>Export standalone HTML5 app</b><small>Bundles engine, theme, canvas, UI, and multi-file Include()</small></div><span class="tag">.html</span></button>
+      <button type="button" class="io-opt" id="exp-backup"><div><b>Export all projects backup</b><small>Download every project and history snapshot in one file</small></div><span class="tag">.json</span></button>
+      <button type="button" class="io-opt" id="exp-copy"><div><b>Copy current file</b><small>Copy active file code straight to your clipboard</small></div><span class="tag">copy</span></button>
     </div>
   </div>
 </div>
@@ -2222,7 +2275,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
       if (!/\.(klang|txt)$/i.test(file.name)) return toast('Pick a .klang file');
       if (file.size > 1000000) return toast('That file is too big (1 MB max)');
       try {
-        const text = (await file.text()).replace(/\r\n?/g, '\n'), prev = codeEl.value;
+        const text = (await file.text()).replace(/\r\n?/g, '\n'), prev = { files: { ...projFiles }, active: activeFile };
         const was = store.get('klang_current_' + user); stopSession(); setCode(text, '', { untrusted: true });
         toast('Opened ' + file.name, 'Undo', () => setCode(prev, was));
       } catch (e) { toast('Could not read that file'); }
@@ -2646,7 +2699,108 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   function closeMenu() { $('menu-scrim').classList.add('hidden'); }
   $('btn-menu').onclick = openMenu; $('menu-close').onclick = closeMenu;
   $('menu-scrim').addEventListener('click', e => { if (e.target === $('menu-scrim')) closeMenu(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('ask-scrim').classList.contains('hidden')) closeAsk(null); else if (!$('menu-scrim').classList.contains('hidden')) closeMenu(); else if (!$('home-scrim').classList.contains('hidden')) closeHome(); } });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('ask-scrim').classList.contains('hidden')) closeAsk(null);
+    else if (!$('import-scrim').classList.contains('hidden')) closeImport();
+    else if (!$('export-scrim').classList.contains('hidden')) closeExport();
+    else if (!$('menu-scrim').classList.contains('hidden')) closeMenu();
+    else if (!$('home-scrim').classList.contains('hidden')) closeHome();
+  });
+
+  /* ---------- import / export sheets ---------- */
+  function openImport() { $('paste-box').classList.add('hidden'); $('import-scrim').classList.remove('hidden'); $('import-close').focus(); }
+  function closeImport() { $('import-scrim').classList.add('hidden'); }
+  function openExport() { $('exp-klang-sub').textContent = `Save "${activeFile}" as .klang`; $('export-scrim').classList.remove('hidden'); $('export-close').focus(); }
+  function closeExport() { $('export-scrim').classList.add('hidden'); }
+  $('btn-import').onclick = openImport; $('import-close').onclick = closeImport;
+  $('btn-export').onclick = openExport; $('export-close').onclick = closeExport;
+  $('import-scrim').addEventListener('click', e => { if (e.target === $('import-scrim')) closeImport(); });
+  $('export-scrim').addEventListener('click', e => { if (e.target === $('export-scrim')) closeExport(); });
+
+  function uniqueTabName(rawName) {
+    let base = String(rawName || 'imported.klang').trim().replace(/[\\/:*?"<>|]/g, '_');
+    if (!/\.(klang|txt)$/i.test(base)) base += '.klang';
+    else base = base.replace(/\.txt$/i, '.klang');
+    if (!projFiles[base]) return base;
+    const stem = base.replace(/\.klang$/i, '');
+    let n = 2; while (projFiles[`${stem}_${n}.klang`]) n++;
+    return `${stem}_${n}.klang`;
+  }
+  function addImportedTab(rawName, text) {
+    projFiles[activeFile] = codeEl.value;
+    const name = uniqueTabName(rawName);
+    projFiles[name] = String(text).replace(/\r\n?/g, '\n');
+    projectUntrusted = true;
+    activeFile = name; codeEl.value = projFiles[name];
+    errLines = new Set(); saveCode(); renderFileTabs(); render(); switchTab('code');
+    toast(`Added tab "${name}"`, 'Undo', () => {
+      delete projFiles[name]; activeFile = Object.keys(projFiles)[0] || 'main.klang';
+      codeEl.value = projFiles[activeFile] || ''; saveCode(); renderFileTabs(); render();
+    });
+  }
+  $('imp-klang').onclick = () => { closeImport(); $('imp-klang-file').click(); };
+  $('imp-klang-file').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (file.size > 1000000) return toast('That file is too big (1 MB max)');
+    try {
+      const text = (await file.text()).replace(/\r\n?/g, '\n');
+      const prev = { files: { ...projFiles }, active: activeFile }, was = store.get('klang_current_' + user);
+      stopSession(); setCode(text, '', { untrusted: true }); switchTab('code');
+      toast('Imported ' + file.name, 'Undo', () => setCode(prev, was));
+    } catch (err) { toast('Could not read that file'); }
+  });
+  $('imp-tab').onclick = () => { closeImport(); $('imp-tab-file').click(); };
+  $('imp-tab-file').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (file.size > 1000000) return toast('That file is too big (1 MB max)');
+    try { addImportedTab(file.name, await file.text()); } catch (err) { toast('Could not read that file'); }
+  });
+  $('imp-html').onclick = () => { closeImport(); $('html-file').click(); };
+  $('imp-backup').onclick = () => { closeImport(); $('backup-file').click(); };
+  $('imp-paste-toggle').onclick = () => { $('paste-box').classList.toggle('hidden'); if (!$('paste-box').classList.contains('hidden')) $('paste-area').focus(); };
+  $('paste-load').onclick = () => {
+    const text = $('paste-area').value.replace(/\r\n?/g, '\n');
+    if (!text.trim()) return toast('Paste some code first');
+    const prev = { files: { ...projFiles }, active: activeFile }, was = store.get('klang_current_' + user);
+    stopSession(); setCode(text, '', { untrusted: true }); $('paste-area').value = ''; closeImport(); switchTab('code');
+    toast('Loaded pasted code', 'Undo', () => setCode(prev, was));
+  };
+  $('paste-newtab').onclick = async () => {
+    const text = $('paste-area').value.replace(/\r\n?/g, '\n');
+    if (!text.trim()) return toast('Paste some code first');
+    closeImport();
+    const name = await askUser('Tab file name (.klang)', 'pasted.klang');
+    if (!name) return;
+    $('paste-area').value = '';
+    addImportedTab(name, text);
+  };
+  $('exp-klang').onclick = async () => {
+    closeExport();
+    if (askResolve) return toast('Finish or skip the Ask box first');
+    const defName = activeFile.replace(/\.klang$/i, '').replace(/[\\/:*?"<>|]/g, '_') || 'program';
+    const raw = await askUser('Export file name (.klang)', defName);
+    if (raw == null) return;
+    const name = raw.trim().replace(/\.klang$/i, '').replace(/[\\/:*?"<>|]/g, '_');
+    if (!name) return;
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([codeEl.value], { type: 'application/octet-stream' }));
+    a.href = url; a.download = name + '.klang'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Exporting ' + name + '.klang');
+  };
+  $('exp-html').onclick = () => { closeExport(); $('to-html').click(); };
+  $('exp-backup').onclick = () => { closeExport(); $('btn-backup').click(); };
+  $('exp-copy').onclick = async () => {
+    closeExport();
+    const text = codeEl.value;
+    try { await navigator.clipboard.writeText(text); toast('Copied ' + activeFile); }
+    catch (err) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); toast(ok ? 'Copied ' + activeFile : 'Copy blocked by browser');
+    }
+  };
   document.querySelectorAll('.swatch').forEach(b => b.onclick = () => { prefs.theme = b.dataset.theme; applyPrefs(); });
   $('font-range').oninput = e => { prefs.size = +e.target.value; applyPrefs(); render(); };
   $('opt-ac').onchange = e => { prefs.ac = e.target.checked; applyPrefs(); if (!prefs.ac) hideAC(); };
