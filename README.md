@@ -1,4 +1,4 @@
-# K-Lang (v27)
+# K-Lang (v27.2)
 
 > **Status:** Under active development — feedback, bug reports, and ideas are welcome via GitHub Issues.
 
@@ -15,10 +15,11 @@
 - **2D Canvas, Sprites, Audio & 3D:** 190+ built-in commands, HTML5 Canvas 2D drawing, sprites, keyboard/touch controls, Web Audio retro SFX/beeps, and optional Three.js r128 3D inside `JS.` blocks.
 - **IDE built right in:**
   - Multi-file project tabs (`main.klang`, `+ File`) with `Include("file").`
+  - Pinned **Import** and **Export** buttons (`.klang` files, add as tab, `.html` apps, `.json` backups, paste code, copy to clipboard)
   - Live autocomplete bar with parameter hints
   - Step debugger (tap line numbers for breakpoints, click 🐞 to step & inspect variables)
   - High-capacity IndexedDB storage (with `localStorage` fallback), automatic version history snapshots, and JSON backup/restore
-  - Two-way **K-Lang ↔ HTML** converter
+  - Two-way **K-Lang ↔ HTML5** converter (auto-run, theme parity, in-page `Ask` dialog, multi-file round-trip)
 - **Escape hatches:**
   - `JS. ... EndJS.` for full browser JavaScript APIs (`fetch`, WebSockets, WebGL, etc.)
   - `Page. ... EndPage.` for full-screen HTML/CSS/Canvas apps inside a sandboxed `iframe`
@@ -64,6 +65,14 @@ Print(Who).
 - **`Page.` isolation:** `Page.` blocks render inside a sandboxed `iframe` without `allow-same-origin` and validate `postMessage` storage payloads (plain objects only, prototype keys stripped, 1 MB cap, SHA-256 key hash).
 - **No secrets:** Never paste private API keys or real passwords inside K-Lang programs.
 - **Reporting vulnerabilities:** Please open a GitHub issue (without sharing private data) or contact the repository owner directly.
+
+---
+
+## Changelog
+
+- **v27.2** — Added pinned **Import** and **Export** buttons next to the file tabs bar (`.klang`, add as tab, `.html`, `.json` backup, paste code, copy to clipboard) and fixed multi-file Undo on `Open`.
+- **v27.1** — Upgraded **K-Lang → HTML5** converter (auto-run, theme parity, in-page `Ask` dialog, `Page.` close hook, SHA-256 keys, safe storage fallback, responsive 3D canvas) and fixed multi-file round-trip in **HTML → K-Lang**.
+- **v27.0** — Fixed 7 minor bugs; added inline math, `&`/`JoinText`/`AddNums`, nested JSON/Lists/Books (`FromJSON`, `ToJSON`, `NestList`, `NestBook`, `Pick`), `Class ... Extends` + `Start()`, multi-file tabs & `Include()`, IndexedDB + backups + history, autocomplete bar, step debugger, PBKDF2/AES-GCM local profiles, untrusted `JS.`/`Library()` trust prompt + Safe Worker, and hardened `Page.` sandbox.
 
 ---
 
