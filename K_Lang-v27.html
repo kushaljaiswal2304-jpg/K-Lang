@@ -2318,7 +2318,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     catch (e) { throw new Error('Could not start 3D (WebGL may be disabled on this device).'); }
     const el = renderer.domElement;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h);
-    el.style.touchAction = 'none'; el.style.userSelect = 'none'; el.dataset.w = w; el.dataset.h = h; el.style.width = Math.min(w, 640) + 'px'; el.style.height = 'auto';
+    el.style.touchAction = 'none'; el.style.userSelect = 'none'; el.dataset.w = w; el.dataset.h = h; el.style.width = Math.min(w, 640) + 'px'; el.style.maxWidth = '100%'; el.style.height = 'auto';
     const card = canvas.parentElement, bar = document.createElement('div'); bar.style.cssText = 'font-weight:800;font-size:18px;padding:6px;text-align:center'; canvas.style.display = 'none'; card.append(bar, el);
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(60, w / h, 0.1, 1000), sun = new T.DirectionalLight(0xffffff, 0.8);
     camera.position.set(0, 3, 6); camera.lookAt(0, 0, 0); sun.position.set(3, 6, 4);
@@ -2495,7 +2495,11 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
       const clean = sanitizeObj(e.data.klangSave); if (!clean) return;
       try { const txt = JSON.stringify(clean); if (txt.length > 1000000) return; localStorage.setItem(key, txt); } catch (err) {}
     };
-    close.onclick = () => { hidePage(); const b = document.getElementById('fab'); if (b && b.classList.contains('running')) b.click(); };
+    close.onclick = () => {
+      hidePage();
+      if (typeof window.klangOnPageClose === 'function') window.klangOnPageClose();
+      else { const b = document.getElementById('fab'); if (b && b.classList.contains('running')) b.click(); }
+    };
     window.addEventListener('message', hear); box.append(close, frame); document.body.appendChild(box); window.klangPage = { box, hear };
   }
 
@@ -2793,45 +2797,170 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     const methods = Object.entries(host.canvas).filter(([, f]) => typeof f === 'function').map(([k, f]) => k + ': ' + f.toString()).join(',\n');
     const srcStr = typeof src === 'string' ? src : JSON.stringify(src);
     const appId = sha256hex(appName + ':' + srcStr).slice(0, 12);
-    const player = `const canvas = document.getElementById('c'), ctx = canvas.getContext('2d'), ui = document.getElementById('ui'), out = document.getElementById('out'), go = document.getElementById('go');
-let runId = 0, audio = null, threeLoad = null, active3D = null, session = null; const inputs = new Map();
+    const theme = ['purple', 'cyan', 'orange'].includes(prefs.theme) ? prefs.theme : 'purple';
+    const titleEsc = esc(String(appName || 'K-Lang app'));
+    const safeScript = s => String(s).replace(/<\/script/gi, '<\\/script');
+    const engineCode = safeScript($('klang-engine').textContent);
+    const sourceJson = safeScript(JSON.stringify(src).replace(/</g, '\\u003c'));
+    const shaInit = `const SHA_K = ${JSON.stringify(SHA_K)}, SHA_H0 = ${JSON.stringify(SHA_H0)};\n${sha256hex.toString()}`;
+    const player = `(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d'), ui = $('ui'), out = $('out'), go = $('go'), conBox = $('con'), conCount = $('con-count');
+let runId = 0, audio = null, threeLoad = null, active3D = null, session = null, askResolve = null, logN = 0;
+const inputs = new Map(), mem = {};
 const APP_NS = ${JSON.stringify('klang_app_' + appId + '::')};
+const safeStore = {
+  get(k) { try { return localStorage.getItem(APP_NS + k) ?? localStorage.getItem('klang_app_' + k); } catch (e) { return k in mem ? mem[k] : null; } },
+  set(k, v) { try { localStorage.setItem(APP_NS + k, v); } catch (e) { mem[k] = String(v); } }
+};
+${shaInit}
 ${[fitCanvas, resetCanvas, unlockAudio, sound, loadThree, use3D, hidePage, hashPageKey, sanitizeObj, showPage, pageItem, loadLibrary, useLibrary].join('\n')}
-const print = (t, cls) => { const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; out.appendChild(d); while (out.childElementCount > 500) out.firstChild.remove(); };
-const host = { page: showPage, el: (...x) => pageItem(ui, ...x), library: loadLibrary, useLibrary, print: t => print(t), echo: t => print(t), warn: (l, m) => print('Warning L' + l + ': ' + m, 'warn'), error: (l, m) => print('Line ' + l + ': ' + m, 'err'), ask: async q => prompt(q), sound, use3D,
-  storage: { get: k => { try { return localStorage.getItem(APP_NS + k) ?? localStorage.getItem('klang_app_' + k); } catch (e) { return null; } }, set: (k, v) => localStorage.setItem(APP_NS + k, v) },
+function askUser(q) {
+  return new Promise(res => {
+    if (askResolve) askResolve(null);
+    askResolve = res; $('ask-q').textContent = q; $('ask-input').value = ''; $('ask-scrim').classList.remove('hidden');
+    setTimeout(() => $('ask-input').focus(), 40);
+  });
+}
+function closeAsk(v) { $('ask-scrim').classList.add('hidden'); const r = askResolve; askResolve = null; if (r) r(v); }
+$('ask-form').addEventListener('submit', e => { e.preventDefault(); closeAsk($('ask-input').value); });
+$('ask-skip').onclick = () => closeAsk(null);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ask-scrim').classList.contains('hidden')) closeAsk(null); });
+function addLog(t, cls) {
+  const d = document.createElement('div'); d.textContent = String(t); d.className = 'c-' + (cls || 'log');
+  out.appendChild(d);
+  while (out.childElementCount > 1000) out.firstChild.remove();
+  if (cls !== 'sys') { logN++; conCount.textContent = logN; }
+  conBox.classList.remove('hidden');
+  out.scrollTop = out.scrollHeight;
+}
+function clearLog() { out.innerHTML = ''; logN = 0; conCount.textContent = '0'; conBox.classList.add('hidden'); }
+function setBtn(running) { go.textContent = running ? 'Stop' : 'Restart'; go.classList.toggle('running', running); }
+const host = {
+  page: showPage,
+  el: (...x) => pageItem(ui, ...x),
+  library: loadLibrary,
+  useLibrary,
+  print: t => addLog(t, 'log'),
+  echo: t => addLog('› ' + t, 'in'),
+  warn: (l, m) => addLog((l > 0 ? 'L' + l + ': ' : '') + m, 'warn'),
+  error: (l, m, where) => addLog((l > 0 ? 'L' + l + (where ? ' in ' + where : '') + ': ' : '') + m, 'err'),
+  ask: q => askUser(q),
+  sound,
+  use3D,
+  storage: safeStore,
   canvas: { el: canvas, ctx, ${methods} },
   ui: {
     textInput(id, ph) { const el = document.createElement('input'); el.type = 'text'; el.placeholder = ph || 'Type here...'; el.setAttribute('aria-label', id); el.autocomplete = 'off'; (ui.contains(ui._into) ? ui._into : ui).appendChild(el); inputs.set(id, el); },
     button(label, fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn; (ui.contains(ui._into) ? ui._into : ui).appendChild(b); },
     read: id => inputs.has(id) ? inputs.get(id).value : null,
     setText: (id, v) => { if (!inputs.has(id)) return false; inputs.get(id).value = v; return true; }
-  } };
-function stopApp() { runId++; if (session) session.stop(); session = null; if (active3D) { active3D.dispose(); active3D = null; } go.textContent = 'Restart'; }
-go.onclick = async () => {
-  if (session) { stopApp(); return; }
-  unlockAudio(); out.innerHTML = ''; ui.innerHTML = ''; ui.removeAttribute('style'); ui._into = null; inputs.clear(); resetCanvas(400, 200);
-  go.textContent = 'Stop';
-  const my = ++runId, payload = JSON.parse(document.getElementById('klang-source').textContent);
+  }
+};
+function stopApp() {
+  hidePage();
+  runId++;
+  if (session) session.stop();
+  session = null;
+  if (active3D) { active3D.dispose(); active3D = null; }
+  if (askResolve) closeAsk(null);
+  setBtn(false);
+}
+window.klangOnPageClose = () => { if (session) { stopApp(); addLog('Stopped', 'sys'); } };
+async function startApp() {
+  stopApp(); unlockAudio(); clearLog();
+  ui.innerHTML = ''; ui.removeAttribute('style'); ui._into = null; inputs.clear(); resetCanvas(400, 200);
+  setBtn(true);
+  const my = ++runId;
+  let payload;
+  try { payload = JSON.parse($('klang-source').textContent); } catch (e) { host.error(0, 'Could not read embedded program.'); setBtn(false); return; }
   const c = typeof payload === 'string' ? KLang.compile(payload) : KLang.compile(payload.files[payload.main] || '', { files: payload.files, file: payload.main });
-  if (!c.ok) { c.errors.forEach(x => host.error(x.line, x.msg)); go.textContent = 'Start'; return; }
+  if (!c.ok) { c.errors.forEach(x => host.error(x.line, x.msg, x.file)); setBtn(false); return; }
+  if (c.program.warnings) c.program.warnings.forEach(w => host.warn(w.line, w.msg));
   const s = session = KLang.start(c.program, host);
-  const r = await s.done; if (my !== runId) return;
-  if (!r.ok || !s.hasLive()) { session = null; go.textContent = 'Restart'; }
-  if (!r.ok && !r.stopped) r.errors.forEach(x => host.error(x.line, x.msg));
-};`;
+  const r = await s.done;
+  if (my !== runId) return;
+  if (!r.ok || !s.hasLive()) { session = null; setBtn(false); }
+  if (!r.ok && !r.stopped) r.errors.forEach(x => host.error(x.line, x.msg, x.file));
+}
+go.onclick = () => { if (session) { stopApp(); addLog('Stopped', 'sys'); } else startApp(); };
+$('con-clear').onclick = clearLog;
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, unlockAudio, { once: true, passive: true }));
+startApp();
+})();`;
     return `<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>K-Lang app</title>
-<style>body{margin:0;padding:16px;background:#07070a;color:#eee;font-family:sans-serif;text-align:center}canvas{max-width:100%;height:auto;touch-action:none}button,input{font-size:16px;padding:12px;margin:4px}.err{color:#f87171}.warn{color:#fbbf24}</style></head>
-<body><button id="go">Start</button><div><canvas id="c" width="400" height="200"></canvas></div><div id="ui"></div><div id="out"></div>
-<script type="application/json" id="klang-source">${JSON.stringify(src).replace(/</g, '\\u003c')}<\/script>
-<script>${$('klang-engine').textContent}<\/script>
-<script>${player}<\/script>
-</body></html>`;
+<html lang="en" data-theme="${theme}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>${titleEsc}</title>
+<style>
+  :root{color-scheme:dark;--bg:#07070a;--panel:rgba(24,24,30,.72);--panel-solid:#17171d;--border:rgba(255,255,255,.1);--text:#f4f4f6;--muted:#9a9aa6;--error:#f87171;--warn:#fbbf24;--accent:#8b5cf6;--accent-2:#c4b5fd;--on-accent:#fff;--glow:rgba(139,92,246,.38);--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif}
+  :root[data-theme="cyan"]{--accent:#22d3ee;--accent-2:#a5f3fc;--on-accent:#04222a;--glow:rgba(34,211,238,.36)}
+  :root[data-theme="orange"]{--accent:#fb923c;--accent-2:#fed7aa;--on-accent:#2a1200;--glow:rgba(251,146,60,.36)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;align-items:center;gap:14px}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(560px 380px at 85% -5%,var(--glow),transparent 70%),radial-gradient(480px 340px at -10% 105%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%)}
+  .hidden{display:none!important}
+  .top{width:100%;max-width:680px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .title{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctrl{border:0;border-radius:12px;padding:9px 16px;font:700 14px var(--sans);background:var(--accent);color:var(--on-accent);cursor:pointer;box-shadow:0 4px 18px var(--glow)}
+  .ctrl.running{background:rgba(248,113,113,.18);color:var(--error);border:1px solid rgba(248,113,113,.4);box-shadow:none}
+  .card{padding:10px;border-radius:20px;background:var(--panel);border:1px solid var(--border);max-width:100%}
+  canvas{display:block;max-width:100%;height:auto;border-radius:12px;background:#111;touch-action:none;box-shadow:0 10px 36px rgba(0,0,0,.55)}
+  #ui{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
+  #ui input{width:100%;padding:13px 15px;font-size:16px;border-radius:14px;border:1px solid var(--border);background:var(--panel-solid);color:var(--text)}
+  #ui button{padding:13px;font-size:15px;font-weight:700;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer}
+  #ui button:active,.ctrl:active{transform:scale(.98)}
+  #con{width:100%;max-width:680px;border-radius:16px;background:var(--panel);border:1px solid var(--border);overflow:hidden}
+  .con-h{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .con-h button{background:none;border:0;color:var(--muted);font:600 12px var(--sans);cursor:pointer}
+  #out{max-height:240px;overflow-y:auto;padding:10px 14px;font:13px/1.5 var(--mono)}
+  #out div{margin-bottom:5px;white-space:pre-wrap;word-break:break-word}
+  .c-log{padding-left:10px;border-left:2px solid var(--accent)}
+  .c-in{color:var(--accent-2)}
+  .c-sys{color:var(--muted);font-style:italic}
+  .c-warn{color:var(--warn);background:rgba(251,191,36,.1);padding:6px 10px;border-radius:8px;border-left:3px solid var(--warn)}
+  .c-err{color:var(--error);background:rgba(248,113,113,.1);padding:8px 10px;border-radius:8px;border-left:3px solid var(--error);font-weight:600}
+  .scrim{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+  .ask{width:100%;max-width:420px;padding:20px;border-radius:22px;background:var(--panel-solid);border:1px solid var(--border)}
+  .ask p{margin:0 0 12px;font-size:16px;font-weight:600;white-space:pre-wrap}
+  .ask input{width:100%;padding:13px 15px;font-size:16px;color:var(--text);background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:14px;margin-bottom:12px}
+  .ask-row{display:flex;gap:10px}.ask-row button{flex:1;padding:12px;border-radius:12px;border:0;font:700 15px var(--sans);cursor:pointer;background:var(--accent);color:var(--on-accent)}.ask-row .ghost{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<header class="top"><span class="title">${titleEsc}</span><button class="ctrl" id="go" type="button">Stop</button></header>
+<div class="card"><canvas id="c" width="400" height="200"></canvas></div>
+<div id="ui"></div>
+<section id="con" class="hidden" aria-label="Console">
+  <div class="con-h"><span>Console (<span id="con-count">0</span>)</span><button type="button" id="con-clear">Clear</button></div>
+  <div id="out" role="log" aria-live="polite"></div>
+</section>
+<div class="scrim hidden" id="ask-scrim">
+  <form class="ask" id="ask-form" role="dialog" aria-modal="true">
+    <p id="ask-q"></p>
+    <input id="ask-input" type="text" autocomplete="off" autocapitalize="off" aria-label="Your answer">
+    <div class="ask-row"><button type="button" class="ghost" id="ask-skip">Skip</button><button type="submit">OK</button></div>
+  </form>
+</div>
+<script type="application/json" id="klang-source">${sourceJson}<\/script>
+<script>${engineCode}<\/script>
+<script>${safeScript(player)}<\/script>
+</body>
+</html>`;
   }
   async function fromHtml(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html'), saved = doc.getElementById('klang-source');
-    if (saved) return String(JSON.parse(saved.textContent));
+    if (saved) {
+      const parsed = JSON.parse(saved.textContent);
+      if (parsed && typeof parsed === 'object' && parsed.files && typeof parsed.files === 'object') {
+        return { files: parsed.files, active: parsed.main && parsed.files[parsed.main] != null ? parsed.main : Object.keys(parsed.files)[0] };
+      }
+      return String(parsed);
+    }
     if (!window.acorn) await loadLibrary('https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js');
     const funcs = [], page = [], main = [], clicks = new Map(), missed = [], els = new Map(), alias = new Map(), lists = new Set(), globals = new Set();
     const taken = new Set([...KLang.controlWords, ...KLang.commandNames.slice(0, 11), 'repeat', 'js', 'and', 'or', 'not', 'math'].map(w => w.toLowerCase()));
