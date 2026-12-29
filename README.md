@@ -1,0 +1,72 @@
+# K-Lang (v27)
+
+> **Status:** Under active development — feedback, bug reports, and ideas are welcome via GitHub Issues.
+
+**K-Lang** is a self-contained, beginner-friendly, plain-English programming language and mobile-first IDE that runs directly inside a single HTML file (`K_Lang-v27.html`) with no build step or installation required.
+
+---
+
+## Features
+
+- **Easy plain-English syntax:** Statements end with `.`, optional filler words (`Firstly.`, `So.`, `Now.`, `Then.`), curly-quote normalization for mobile keyboards, and clear typo hints (`"Did you mean...?"`).
+- **Inline math & clear text joining:** Write math directly (`Score=(Score + 5).`, `Print((Score + 5) * 2).`), use `&` or `JoinText(a, b, Out)` when you always want text joined, and `AddNums(a, b, Out)` for guaranteed numeric addition.
+- **Nested data & JSON:** Built-in `FromJSON`, `ToJSON`, `NestList`, `NestBook`, and 1-based dot-path `Pick(Root, "players.1.name", Who)`.
+- **Control flow, functions & simple OOP:** `If`/`OrIf`/`Otherwise`, `Check`/`When`, `While`, `Until`, `For`, `Repeat`, `Try`/`IfError`, `Make`/`Do`/`Give`, `Class`/`Extends`/`New`/`Method`/`Tell` (with optional `Start()` constructor hook).
+- **2D Canvas, Sprites, Audio & 3D:** 190+ built-in commands, HTML5 Canvas 2D drawing, sprites, keyboard/touch controls, Web Audio retro SFX/beeps, and optional Three.js r128 3D inside `JS.` blocks.
+- **IDE built right in:**
+  - Multi-file project tabs (`main.klang`, `+ File`) with `Include("file").`
+  - Live autocomplete bar with parameter hints
+  - Step debugger (tap line numbers for breakpoints, click 🐞 to step & inspect variables)
+  - High-capacity IndexedDB storage (with `localStorage` fallback), automatic version history snapshots, and JSON backup/restore
+  - Two-way **K-Lang ↔ HTML** converter
+- **Escape hatches:**
+  - `JS. ... EndJS.` for full browser JavaScript APIs (`fetch`, WebSockets, WebGL, etc.)
+  - `Page. ... EndPage.` for full-screen HTML/CSS/Canvas apps inside a sandboxed `iframe`
+
+---
+
+## Quick Example
+
+```text
+Score=(10).
+Score=(Score + 5).
+Print("Score: " & Score).
+
+FromJSON("{\"players\":[{\"name\":\"Ada\"}]}", Data).
+Pick(Data, "players.1.name", Who).
+Print(Who).
+```
+
+---
+
+## How to Run & Development
+
+1. Download or clone this repository.
+2. Open `K_Lang-v27.html` directly in any modern desktop or mobile browser (works offline for core K-Lang).
+   - *Tip:* Serving it over a local HTTP server (e.g. `python3 -m http.server 8000`) enables Web Crypto encryption (`PBKDF2` + `AES-GCM`) and Web Workers across all browsers.
+3. Optional external features (loaded on demand from CDNs when used):
+   - **3D mode (`use3D`):** Three.js r128 (`cdnjs.cloudflare.com`)
+   - **HTML → K-Lang converter:** Acorn 8.11.3 (`cdn.jsdelivr.net`)
+
+### Development Notes
+- Everything lives in `K_Lang-v27.html` across three sections: HTML/CSS UI shell, `#klang-engine` (compiler & runtime), and `#klang-ui` (editor, storage, debugger, converter).
+- Please open an issue before making large changes, and include a small K-Lang snippet when reporting bugs.
+
+---
+
+## Security & Safety Notes
+
+- **Local profiles only:** The sign-in screen creates **local browser profiles** (hashed with PBKDF2 100k iterations and AES-256-GCM encrypted project storage when `crypto.subtle` is available). It is **not** a cloud login or server-side security system. Clearing browser data deletes local projects unless you export a backup from **Home → Export backup**.
+- **Do not run untrusted `JS.` or `Library()` code blindly:**
+  - `JS.` blocks run in the main browser window if explicitly allowed (and can access browser storage/DOM/network).
+  - Imported `.klang`, HTML, and backup files trigger a **Review before running** prompt with a **Safe Worker** option (Web Worker with a 4-second timeout for pure JS).
+  - `Library()` only permits `cdnjs.cloudflare.com`, `cdn.jsdelivr.net`, and `unpkg.com`, but still executes remote third-party scripts when allowed.
+- **`Page.` isolation:** `Page.` blocks render inside a sandboxed `iframe` without `allow-same-origin` and validate `postMessage` storage payloads (plain objects only, prototype keys stripped, 1 MB cap, SHA-256 key hash).
+- **No secrets:** Never paste private API keys or real passwords inside K-Lang programs.
+- **Reporting vulnerabilities:** Please open a GitHub issue (without sharing private data) or contact the repository owner directly.
+
+---
+
+## License
+
+No license is granted. **All rights reserved** by the repository owner (`kushaljaiswal2304-jpg`). The repository is publicly viewable on GitHub for reading and feedback only unless explicitly licensed later.

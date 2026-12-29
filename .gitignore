@@ -1,0 +1,17 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Logs & temp files
+*.log
+*.tmp
+
+# Secrets & local environment
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
