@@ -1,6 +1,8 @@
 # K-Lang (v27.4)
 
 > **Status:** Under active development — feedback, bug reports, and ideas are welcome via GitHub Issues.
+>
+> **Try it live in your browser:** https://kushaljaiswal2304-jpg.github.io/K-Lang/
 
 **K-Lang** is a self-contained, beginner-friendly, plain-English programming language and mobile-first IDE that runs directly inside a single HTML file (`K_Lang-v27.html`) with no build step or installation required.
 
