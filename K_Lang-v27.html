@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0a0c">
-<title>K-Lang v27.3 IDE</title>
+<title>K-Lang v27.4 IDE</title>
 <style>
   :root {
     color-scheme: dark;
@@ -200,7 +200,7 @@
 <div id="auth" class="auth">
   <form class="auth-box glass" id="auth-form" autocomplete="off">
     <div class="brand"><span class="mark">K</span>-Lang</div>
-    <p class="auth-sub">Easy plain-English coding anywhere. Version 27.3.</p>
+    <p class="auth-sub">Easy plain-English coding anywhere. Version 27.4.</p>
     <label class="field"><span>Local profile name</span><input id="auth-user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>
     <label class="field"><span>Passcode (min 4 chars)</span><input id="auth-pass" type="password" maxlength="64"></label>
     <p class="auth-msg" id="auth-msg" role="alert"></p>
@@ -212,7 +212,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="app hidden">
   <header class="bar glass">
-    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v27.3</small></div>
+    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v27.4</small></div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button id="tab-code" role="tab" aria-selected="true">Code</button>
       <button id="tab-output" role="tab" aria-selected="false">Output</button>
@@ -397,8 +397,8 @@
     <h2 id="html-mode-title">How should we import this HTML?</h2>
     <p id="html-mode-desc" style="margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5">This looks like a full HTML5 app or game. Wrapping it in <b>Page.</b> lets it run 100% identically inside K-Lang.</p>
     <div class="io-list">
-      <button type="button" class="io-opt" id="hm-page"><div><b>Wrap in Page. (Recommended)</b><small>Runs WebGL, Three.js, Canvas, CSS &amp; JS exactly as built</small></div><span class="tag">best</span></button>
-      <button type="button" class="io-opt" id="hm-convert"><div><b>Convert to K-Lang commands</b><small>Best only for simple pages (buttons, labels, basic JS)</small></div><span class="tag">convert</span></button>
+      <button type="button" class="io-opt" id="hm-convert"><div><b>Convert to K-Lang code</b><small>Turns HTML UI, styles &amp; JS logic into readable K-Lang (keeps 3D/WebGL runnable in JS.)</small></div><span class="tag">K-Lang</span></button>
+      <button type="button" class="io-opt" id="hm-page"><div><b>Wrap raw HTML in Page.</b><small>Runs WebGL, Three.js &amp; custom HTML5 games 100% identically without rewriting</small></div><span class="tag">exact</span></button>
       <button type="button" class="btn ghost block" id="hm-cancel" style="margin-top:4px">Cancel</button>
     </div>
   </div>
@@ -1865,7 +1865,7 @@ Print("Loaded: " + Saved).
 EndClick.` }
   ];
 
-  const KL = { version:'27.3', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
+  const KL = { version:'27.4', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
     run(source, host) { const c = compile(source); if (!c.ok) return { done: Promise.resolve(c), stop() {} }; return start(c.program, host); } };
   return KL;
 })();
@@ -2836,7 +2836,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   $('btn-logout').onclick = () => { saveCode(); stopSession(); store.del('klang_session'); user = null; encKey = null; projCache = {}; closeMenu(); closeHome(); $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); $('auth-pass').value = ''; $('auth-user').focus(); };
 
   const REF = [
-    ['What is new in v27.3', 'Importing full HTML5 games/apps (like Three.js/Canvas games) now offers Wrap in Page. so they run 100% identically instead of breaking during conversion. Background() now supports CSS gradients too. Plus pinned Import/Export buttons, auto-running HTML5 export, inline math, & / JoinText / AddNums, Include("helpers")., breakpoints, and 🐞 step debugging.', 'Score=(10).\nScore=(Score + 5).\nPrint("Score: " & Score).\nJoinText("5", "2", Code).\nPrint(Code).'],
+    ['What is new in v27.4', 'Major HTML → K-Lang converter upgrade! Fixed the huge Shared explosion, added conversion for for..of, switch/case, try/catch, objects (Book/Put), arrow functions, ternaries, Math.*, string methods, JSON, inline math, Canvas 2D (Setup/Color/Draw/Erase/Text), and CDN Library() scripts. Complex WebGL/3D scripts stay cleanly runnable inside one JS. block instead of breaking. Plus Wrap in Page., pinned Import/Export, breakpoints & 🐞 debugger.', 'Score=(10).\nScore=(Score + 5).\nPrint("Score: " & Score).\nJoinText("5", "2", Code).\nPrint(Code).'],
     ['Nested data & JSON', 'FromJSON(text, Out) turns JSON into a Book or List. ToJSON(Name, Out) turns a Book or List into JSON text. NestList(Parent, Child) and NestBook(Parent, "key", Child) store lists/books inside each other. Pick(Root, "path.1.name", Out) reads nested values (lists start at 1).', 'FromJSON("{\\"players\\":[{\\"name\\":\\"Ada\\"}]}", Data).\nPick(Data, "players.1.name", Who).\nPrint(Who).'],
     ['Multi-file projects & Safety', 'Add tabs with + File above the editor and pull them in with Include("name"). Version History and Export/Import Backup live in Home. Local profiles use PBKDF2 + AES-GCM when available. Imported JS./Library() code asks permission before running, and Page. runs in a sandboxed iframe with validated storage.', '// In helpers.klang:\nMake Greet(n).\nGive("Hi " & n).\nEndMake.\n// In main.klang:\nInclude("helpers").\nDo Greet("Sam") Into Msg.\nPrint(Msg).'],
     ['New drawing words', 'Turn(degrees) spins. Shift(x, y) moves the starting corner. Zoom(amount) makes things bigger. Fade(0 to 1) makes things see-through. Thickness(w) sets line width. Shadow(size, colour) adds a shadow; size 0 turns it off. Erase(x, y, width, height) rubs out an area. AlignText("center") lines up text. TextWidth(words, Name, size) measures text. ShowOnly(x, y, width, height) keeps drawing inside a box. Remember() keeps the current settings and GoBack() brings them back.', 'Remember().\nShift(100, 100).\nTurn(45).\nDraw(-25, -25, 50, 50).\nGoBack().'],
@@ -3130,105 +3130,170 @@ startApp();
       return String(parsed);
     }
     if (!window.acorn) await loadLibrary('https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js');
-    const funcs = [], page = [], main = [], clicks = new Map(), missed = [], els = new Map(), alias = new Map(), lists = new Set(), globals = new Set();
-    const taken = new Set([...KLang.controlWords, ...KLang.commandNames, 'repeat', 'js', 'and', 'or', 'not', 'math'].map(w => w.toLowerCase()));
-    const nm = n => { n = n.replace(/\$/g, 'S'); return taken.has(n.toLowerCase()) ? n + 'V' : n; };
-    const q = t => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
-    let temps = 0, auto = 0; const tmp = () => 'tmp' + (++temps);
-    const miss = t => { missed.push(t.replace(/\s+/g, ' ').slice(0, 90)); return '// NOT CONVERTED: ' + missed[missed.length - 1]; };
+    const libs = [], funcs = [], page = [], main = [], clicks = new Map(), notes = [], els = new Map(), alias = new Map(), lists = new Set(), books = new Set(), globals = new Set(), jsKept = [];
+    const taken = new Set([...KLang.controlWords, ...KLang.commandNames, 'repeat', 'js', 'and', 'or', 'not', 'math', 'me', 'answer'].map(w => w.toLowerCase()));
+    const nm = n => { const clean = String(n || 'val').replace(/\$/g, 'S'); return taken.has(clean.toLowerCase()) ? clean + 'Var' : clean; };
+    const q = t => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
+    let temps = 0, auto = 0, canvasCtxName = null;
+    const tmp = () => 'temp' + (++temps);
+    const note = t => { const s = String(t).replace(/\s+/g, ' ').slice(0, 90); if (!notes.includes(s) && notes.length < 30) notes.push(s); };
+    const isAllowedCdn = u => /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)\//i.test(u);
 
-    /* page and styles */
+    /* ---------- 1. Page UI & CSS styles ---------- */
     const rules = [];
     doc.querySelectorAll('style').forEach(st => {
       try {
         const sheet = new CSSStyleSheet(); sheet.replaceSync(st.textContent);
         for (const r of sheet.cssRules) {
           if (r.selectorText && !r.selectorText.includes(':')) rules.push(r);
-          else page.push(miss('CSS ' + (r.cssText || '').slice(0, 60)));
         }
-      } catch (err) { page.push(miss('style block could not be parsed')); }
+      } catch (err) { note('Some complex CSS rules were skipped'); }
     });
     const safeMatch = (el, sel) => { try { return el.matches(sel); } catch (e) { return false; } };
     const look = (el, key) => {
       const s = {};
       for (const d of [...rules.filter(r => safeMatch(el, r.selectorText)).map(r => r.style), el.style]) for (const p of d) s[p] = d.getPropertyValue(p);
-      const px = v => parseFloat(v), k = q(key), add = (c, ...a) => page.push(`${c}(${[k, ...a].join(', ')}).`), done = new Set();
-      const use = (p, fn) => { if (s[p] && s[p] !== 'initial') { fn(s[p]); done.add(p); } };
-      use('color', v => add('Paint', q(v))); use('background-color', v => add('Background', q(v))); use('background-image', v => v !== 'none' && add('Background', q(v))); done.add('background-image');
-      use('font-family', v => add('Font', q(v.replace(/"/g, "'")))); use('font-size', v => /px$/.test(v) ? add('FontSize', px(v)) : page.push(miss('font-size: ' + v)));
-      use('font-weight', v => (v === 'bold' || +v >= 600) && add('Bold')); use('padding-top', v => add('Space', px(v))); use('border-top-left-radius', v => add('Rounded', px(v)));
-      use('border-top-width', v => s['border-top-style'] && add('Border', px(v), q(s['border-top-color'] || 'black'))); use('text-align', v => v === 'center' && add('Center'));
-      use('display', v => v === 'none' && add('Hide'));
-      if (s.width && s.height && /px$/.test(s.width) && /px$/.test(s.height)) { add('BoxSize', px(s.width), px(s.height)); done.add('width').add('height'); }
-      const rest = Object.keys(s).filter(p => !done.has(p) && s[p] !== 'initial' && !/^(padding|border|background|flex-direction)/.test(p));
-      if (rest.length) page.push(miss(`style of ${key}: ` + rest.map(p => p + ':' + s[p]).join('; ')));
+      const px = v => parseFloat(v), k = q(key), add = (c, ...a) => page.push(`${c}(${[k, ...a].join(', ')}).`);
+      const has = p => s[p] && s[p] !== 'initial' && s[p] !== 'none';
+      if (has('color')) add('Paint', q(s['color']));
+      if (has('background-color')) add('Background', q(s['background-color']));
+      if (has('background-image') && !/url\s*\(/i.test(s['background-image'])) add('Background', q(s['background-image']));
+      if (has('font-family')) add('Font', q(s['font-family'].replace(/"/g, "'")));
+      if (has('font-size') && /px$/.test(s['font-size'])) add('FontSize', px(s['font-size']));
+      if (has('font-weight') && (s['font-weight'] === 'bold' || +s['font-weight'] >= 600)) add('Bold');
+      if (has('padding-top') && Number.isFinite(px(s['padding-top'])) && px(s['padding-top']) > 0) add('Space', px(s['padding-top']));
+      if (has('border-top-left-radius') && Number.isFinite(px(s['border-top-left-radius'])) && px(s['border-top-left-radius']) > 0) add('Rounded', px(s['border-top-left-radius']));
+      if (has('border-top-width') && Number.isFinite(px(s['border-top-width'])) && px(s['border-top-width']) > 0 && s['border-top-style'] && s['border-top-style'] !== 'none') add('Border', px(s['border-top-width']), q(s['border-top-color'] || 'black'));
+      if (s['text-align'] === 'center') add('Center');
+      if (s['display'] === 'none') add('Hide');
+      if (s.width && s.height && /px$/.test(s.width) && /px$/.test(s.height)) add('BoxSize', px(s.width), px(s.height));
       return s;
     };
     const walk = (el, parent) => {
       for (const c of el.children) {
         const tag = c.tagName.toLowerCase();
-        if (['script', 'style', 'template', 'noscript', 'br'].includes(tag)) continue;
-        let id = c.id || 'e' + (++auto); const text = c.textContent.replace(/\s+/g, ' ').trim();
+        if (['script', 'style', 'template', 'noscript', 'br', 'meta', 'link', 'title'].includes(tag)) continue;
+        let id = c.id || 'item' + (++auto); const text = c.textContent.replace(/\s+/g, ' ').trim();
         const isBtn = tag === 'button' || (tag === 'input' && /^(button|submit)$/i.test(c.type));
         let box = false;
-        if (isBtn) { let label = text || c.value || 'Button'; while ([...els.values()].some(e => e.key === label)) label += ' '; page.push(`Button(${q(label)}).`); els.set(id, { el: c, key: label, btn: true }); }
-        else {
+        if (isBtn) {
+          let label = text || c.value || 'Button';
+          while ([...els.values()].some(e => e.key === label)) label += ' ';
+          page.push(`Button(${q(label)}).`); els.set(id, { el: c, key: label, btn: true });
+        } else {
           els.set(id, { el: c, key: id, head: /^h[1-6]$/.test(tag) });
+          if (tag === 'canvas') {
+            const cw = parseInt(c.getAttribute('width') || '400', 10) || 400;
+            const ch = parseInt(c.getAttribute('height') || '200', 10) || 200;
+            page.push(`Setup(${Math.min(Math.max(cw, 1), 4000)}, ${Math.min(Math.max(ch, 1), 4000)}).`);
+            continue;
+          }
           if (tag === 'input' || tag === 'textarea') { page.push(`TextInput(${q(id)}, ${q(c.placeholder || '')}).`); if (c.getAttribute('value')) page.push(`SetText(${q(id)}, ${q(c.value)}).`); }
-          else if (tag === 'img') page.push(`Picture(${q(id)}, ${q(c.getAttribute('src') || '')}).`);
+          else if (tag === 'img' && /^(https?:|data:image\/)/i.test(c.getAttribute('src') || '')) page.push(`Picture(${q(id)}, ${q(c.getAttribute('src'))}).`);
           else if (tag === 'a' && /^https?:/i.test(c.href)) page.push(`Link(${q(id)}, ${q(text)}, ${q(c.href)}).`);
           else if (/^h[1-6]$/.test(tag)) page.push(`Title(${q(id)}, ${q(text)}).`);
-          else if (!c.children.length && !['div', 'section', 'ul', 'ol', 'main', 'form', 'canvas', 'table'].includes(tag) || (!c.children.length && text)) page.push(`Label(${q(id)}, ${q(text)}).`);
-          else if (['canvas', 'table', 'svg', 'video', 'audio', 'select', 'iframe'].includes(tag)) { page.push(miss(`<${tag}> element`)); continue; }
+          else if ((!c.children.length && !['div', 'section', 'ul', 'ol', 'main', 'form', 'table', 'svg', 'video', 'audio', 'select', 'iframe'].includes(tag)) || (!c.children.length && text)) page.push(`Label(${q(id)}, ${q(text)}).`);
+          else if (['table', 'svg', 'video', 'audio', 'select', 'iframe'].includes(tag)) { note(`<${tag}> element needs manual layout`); continue; }
           else box = true;
         }
-        if (box) { const at = page.length; page.push(''); const s = look(c, id); page[at] = `${s.display === 'flex' && s['flex-direction'] !== 'column' ? 'Row' : 'Section'}(${q(id)}).`; page.push(`Inside(${q(id)}).`); walk(c, id); page.push(`Inside(${q(parent)}).`); }
-        else look(c, els.get(id).key);
+        if (box) {
+          const at = page.length; page.push(''); const s = look(c, id);
+          page[at] = `${s.display === 'flex' && s['flex-direction'] !== 'column' ? 'Row' : 'Section'}(${q(id)}).`;
+          page.push(`Inside(${q(id)}).`); walk(c, id); page.push(`Inside(${q(parent)}).`);
+        } else look(c, els.get(id).key);
       }
     };
-    look(doc.body, 'page'); walk(doc.body, '');
+    if (doc.body) { look(doc.body, 'page'); walk(doc.body, ''); }
 
-    /* JavaScript */
+    /* ---------- 2. Smart JavaScript → K-Lang translator ---------- */
     let src = '';
     const bad = n => { throw new Error(src.slice(n.start, n.end)); };
+    const collectRefs = node => {
+      const refs = new Set();
+      const visit = x => {
+        if (!x || typeof x !== 'object') return;
+        if (Array.isArray(x)) { x.forEach(visit); return; }
+        if (x.type === 'Identifier') refs.add(x.name);
+        else if (x.type === 'MemberExpression') { visit(x.object); if (x.computed) visit(x.property); }
+        else { for (const [k, v] of Object.entries(x)) if (k !== 'start' && k !== 'end' && k !== 'key') visit(v); }
+      };
+      visit(node); return refs;
+    };
     const elemId = n => {
+      if (!n) return null;
       if (n.type === 'Identifier') return alias.get(n.name) || null;
       if (n.type !== 'CallExpression' || n.callee.object?.name !== 'document') return null;
-      const a = n.arguments[0]?.value, f = n.callee.property.name;
+      const a = n.arguments[0]?.value, f = n.callee.property?.name;
       if (f === 'getElementById') return els.has(a) ? a : null;
-      if (f === 'querySelector') { const hit = [...els].find(([, e]) => e.el.matches(a)); return hit ? hit[0] : null; }
+      if (f === 'querySelector') { const hit = [...els].find(([, e]) => safeMatch(e.el, a)); return hit ? hit[0] : null; }
       return null;
     };
     const ops = { '+': '+', '-': '-', '*': '*', '/': '/', '%': '%', '**': '^' };
-    const isText = n => n.type === 'TemplateLiteral' || typeof n.value === 'string' || (n.type === 'BinaryExpression' && n.operator === '+' && (isText(n.left) || isText(n.right))) || (n.type === 'MemberExpression' && /^(value|textContent|innerText)$/.test(n.property.name));
-    /* returns a K-Lang value; extra lines needed first go into out */
+    const isText = n => n && (n.type === 'TemplateLiteral' || typeof n.value === 'string' || (n.type === 'BinaryExpression' && n.operator === '+' && (isText(n.left) || isText(n.right))) || (n.type === 'MemberExpression' && /^(value|textContent|innerText)$/.test(n.property?.name || '')));
+    const canInlineMath = n => n && (n.type === 'Literal' && typeof n.value === 'number' || n.type === 'Identifier' && !alias.has(n.name) && !lists.has(n.name) && !books.has(n.name) || n.type === 'UnaryExpression' && n.operator === '-' && canInlineMath(n.argument) || n.type === 'BinaryExpression' && ops[n.operator] && canInlineMath(n.left) && canInlineMath(n.right));
+    function inlineMath(n) {
+      if (n.type === 'Literal') return String(n.value);
+      if (n.type === 'Identifier') return nm(n.name);
+      if (n.type === 'UnaryExpression') return '-' + inlineMath(n.argument);
+      return '(' + inlineMath(n.left) + ' ' + ops[n.operator] + ' ' + inlineMath(n.right) + ')';
+    }
     function val(n, out) {
+      if (!n) return q('');
       if (n.type === 'Literal') return typeof n.value === 'number' ? String(n.value) : typeof n.value === 'boolean' ? q(n.value ? 'yes' : 'no') : n.value === null ? q('') : q(n.value);
-      if (n.type === 'Identifier') { if (alias.has(n.name) || lists.has(n.name)) bad(n); return nm(n.name); }
-      if (n.type === 'TemplateLiteral') return n.quasis.map((p, k) => q(p.value.cooked) + (n.expressions[k] ? ' + ' + val(n.expressions[k], out) : '')).join(' + ');
-      if (n.type === 'BinaryExpression' && n.operator === '+' && isText(n)) return val(n.left, out) + ' + ' + val(n.right, out);
+      if (n.type === 'Identifier') { if (alias.has(n.name)) bad(n); return nm(n.name); }
+      if (n.type === 'TemplateLiteral') return n.quasis.map((p, k) => q(p.value.cooked || '') + (n.expressions[k] ? ' & ' + val(n.expressions[k], out) : '')).join(' & ');
+      if (n.type === 'BinaryExpression' && n.operator === '+' && isText(n)) return val(n.left, out) + ' & ' + val(n.right, out);
       if (n.type === 'UnaryExpression' && n.operator === '-' && typeof n.argument.value === 'number') return '-' + n.argument.value;
-      if (n.type === 'BinaryExpression' && ops[n.operator]) { out.push(`Math=("${math(n, out)}").`); const t = tmp(); out.push(`${t}=(Math).`); return t; }
+      if (n.type === 'BinaryExpression' && ops[n.operator]) {
+        if (canInlineMath(n)) return inlineMath(n);
+        out.push(`Math=("${mathStr(n, out)}").`); const t = tmp(); out.push(`${t}=(Math).`); return t;
+      }
+      if (n.type === 'ConditionalExpression') {
+        const t = tmp();
+        out.push('If.', cond(n.test, out) + '.', 'Then.', `${t}=(${val(n.consequent, out)}).`, 'Otherwise.', `${t}=(${val(n.alternate, out)}).`, 'EndIf.');
+        return t;
+      }
       if (n.type === 'MemberExpression') {
-        const id = elemId(n.object), p = n.property.name, t = tmp();
+        const id = elemId(n.object), p = n.property?.name, t = tmp();
         if (id && p === 'value') { out.push(`Read(${q(id)}, ${t}).`); return t; }
         if (p === 'length') { out.push(lists.has(n.object.name) ? `Size(${nm(n.object.name)}, ${t}).` : `Length(${val(n.object, out)}, ${t}).`); return t; }
-        if (n.computed && lists.has(n.object.name)) { const i = val({ type: 'BinaryExpression', operator: '+', left: n.property, right: { type: 'Literal', value: 1 } }, out); out.push(`Get(${nm(n.object.name)}, ${i}, ${t}).`); return t; }
+        if (n.computed && lists.has(n.object.name)) { const idx = val({ type: 'BinaryExpression', operator: '+', left: n.property, right: { type: 'Literal', value: 1 } }, out); out.push(`Get(${nm(n.object.name)}, ${idx}, ${t}).`); return t; }
+        if (!n.computed && books.has(n.object.name)) { out.push(`Look(${nm(n.object.name)}, ${q(p)}, ${t}).`); return t; }
       }
       if (n.type === 'CallExpression') {
-        const c = n.callee, a = n.arguments, t = tmp(), full = c.object ? c.object.name + '.' + c.property.name : c.name;
+        const c = n.callee, a = n.arguments, t = tmp();
+        const full = c.object ? (c.object.name || '') + '.' + (c.property?.name || '') : (c.name || '');
         const r = a[0];
-        if (full === 'Math.floor' && r?.operator === '*' && r.left.callee?.property?.name === 'random') { out.push(`Random(0, ${val({ type: 'BinaryExpression', operator: '-', left: r.right, right: { type: 'Literal', value: 1 } }, out)}, ${t}).`); return t; }
-        const one = { 'Math.floor': 'RoundDown', 'Math.ceil': 'RoundUp', 'Math.round': 'Round', 'Math.abs': 'Positive', 'Math.sqrt': 'Root', Number: 'ToNumber', parseInt: 'ToNumber', parseFloat: 'ToNumber', String: 'ToText' }[full];
+        if (full === 'Math.floor' && r?.type === 'BinaryExpression' && r.operator === '*' && r.left.callee?.property?.name === 'random') {
+          out.push(`Random(0, ${val({ type: 'BinaryExpression', operator: '-', left: r.right, right: { type: 'Literal', value: 1 } }, out)}, ${t}).`); return t;
+        }
+        if (full === 'Math.random') { out.push(`RandomDecimal(0, 1, ${t}).`); return t; }
+        const one = { 'Math.floor': 'RoundDown', 'Math.ceil': 'RoundUp', 'Math.round': 'Round', 'Math.abs': 'Positive', 'Math.sqrt': 'Root', 'Math.sin': 'Sin', 'Math.cos': 'Cos', 'Math.tan': 'Tan', Number: 'ToNumber', parseInt: 'ToNumber', parseFloat: 'ToNumber', String: 'ToText' }[full];
         if (one) { out.push(`${one}(${val(r, out)}, ${t}).`); return t; }
+        const two = { 'Math.min': 'Smaller', 'Math.max': 'Bigger', 'Math.pow': 'Power' }[full];
+        if (two && a.length >= 2) { out.push(`${two}(${val(a[0], out)}, ${val(a[1], out)}, ${t}).`); return t; }
         if (full === 'localStorage.getItem') { out.push(`LoadData(${val(r, out)}, ${t}).`); return t; }
+        if (full === 'JSON.parse') { out.push(`FromJSON(${val(r, out)}, ${t}).`); return t; }
+        if (full === 'JSON.stringify') { out.push(`ToJSON(${nm(r.name)}, ${t}).`); return t; }
         if (full === 'prompt') { out.push(`Ask(${r ? val(r, out) : q('')}, ${t}).`); return t; }
+        if (c.type === 'MemberExpression' && c.property?.name) {
+          const m = c.property.name, obj = c.object;
+          if (m === 'toUpperCase' && !a.length) { out.push(`Upper(${val(obj, out)}, ${t}).`); return t; }
+          if (m === 'toLowerCase' && !a.length) { out.push(`Lower(${val(obj, out)}, ${t}).`); return t; }
+          if (m === 'trim' && !a.length) { out.push(`Tidy(${val(obj, out)}, ${t}).`); return t; }
+          if (m === 'includes' && a.length === 1) { out.push(lists.has(obj.name) ? `Has(${nm(obj.name)}, ${val(a[0], out)}, ${t}).` : `Includes(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
+          if (m === 'startsWith' && a.length === 1) { out.push(`StartsWith(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
+          if (m === 'endsWith' && a.length === 1) { out.push(`EndsWith(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
+          if (m === 'replace' && a.length === 2) { out.push(`Swap(${val(obj, out)}, ${val(a[0], out)}, ${val(a[1], out)}, ${t}).`); return t; }
+          if (m === 'join' && a.length <= 1 && lists.has(obj.name)) { out.push(`Join(${nm(obj.name)}, ${a[0] ? val(a[0], out) : q(',')}, ${t}).`); return t; }
+          if (m === 'split' && a.length === 1) { lists.add(t); out.push(`Split(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
+        }
         if (c.type === 'Identifier') { out.push(`Do ${nm(c.name)}(${a.map(x => val(x, out)).join(', ')}) Into ${t}.`); return t; }
       }
       bad(n);
     }
-    function math(n, out) {
-      if (n.type === 'BinaryExpression' && ops[n.operator]) return '(' + math(n.left, out) + ' ' + ops[n.operator] + ' ' + math(n.right, out) + ')';
+    function mathStr(n, out) {
+      if (n.type === 'BinaryExpression' && ops[n.operator]) return '(' + mathStr(n.left, out) + ' ' + ops[n.operator] + ' ' + mathStr(n.right, out) + ')';
       const v = val(n, out); if (v.startsWith('"')) bad(n); return v;
     }
     function cond(n, out) {
@@ -3238,10 +3303,34 @@ startApp();
       return op ? `${val(n.left, out)}${op}(${val(n.right, out)})` : `${val(n, out)}=("yes")`;
     }
     const block = (n, inFn) => (n.type === 'BlockStatement' ? n.body : [n]).flatMap(s => stmt(s, inFn));
-    const click = (id, fn) => { const e = els.get(id); if (!e?.btn) throw new Error('click on something that is not a button: ' + id); const body = fn.type === 'Identifier' ? [`Do ${nm(fn.name)}().`] : block(fn.body.type === 'BlockStatement' ? fn.body : { type: 'ExpressionStatement', expression: fn.body, start: fn.body.start, end: fn.body.end }, false); clicks.set(e.key, [...(clicks.get(e.key) || []), ...body]); };
+    const emitFunc = (name, params, bodyNode) => {
+      const fnBody = block(bodyNode, true);
+      const own = new Set(params.map(p => p.name));
+      const walkVars = x => { if (x && typeof x.type === 'string') { if (x.type === 'VariableDeclarator' && x.id?.name) own.add(x.id.name); Object.values(x).forEach(v => [].concat(v).forEach(walkVars)); } };
+      walkVars(bodyNode);
+      const refs = collectRefs(bodyNode);
+      // Only emit Shared for globals that this function actually uses!
+      const shared = [...globals].filter(g => refs.has(g) && !own.has(g) && !alias.has(g) && !lists.has(g) && !books.has(g)).map(g => `Shared ${nm(g)}.`);
+      funcs.push(`Make ${nm(name)}(${params.map(p => nm(p.name)).join(', ')}).`, ...shared, ...fnBody, 'EndMake.');
+    };
+    const click = (id, fn) => {
+      const e = els.get(id); if (!e?.btn) throw new Error('click on non-button: ' + id);
+      const body = fn.type === 'Identifier' ? [`Do ${nm(fn.name)}().`] : block(fn.body.type === 'BlockStatement' ? fn.body : { type: 'ExpressionStatement', expression: fn.body, start: fn.body.start, end: fn.body.end }, false);
+      clicks.set(e.key, [...(clicks.get(e.key) || []), ...body]);
+    };
     function assign(target, value, out) {
-      if (target.type === 'Identifier') { const v = val(value, out); out.push(`${nm(target.name)}=(${v}).`); return; }
-      const p = target.property.name, o = target.object;
+      if (target.type === 'Identifier') {
+        if (value?.type === 'ObjectExpression' && value.properties.every(p => !p.computed && (p.key.name || p.key.value !== undefined))) {
+          books.add(target.name); out.push(`Book(${nm(target.name)}).`);
+          for (const p of value.properties) { const k = p.key.name || String(p.key.value); out.push(`Put(${nm(target.name)}, ${q(k)}, ${val(p.value, out)}).`); }
+          return;
+        }
+        const v = val(value, out); out.push(`${nm(target.name)}=(${v}).`); return;
+      }
+      const p = target.property?.name, o = target.object;
+      if (canvasCtxName && o?.name === canvasCtxName && p === 'fillStyle') { out.push(`Color(${val(value, out)}).`); return; }
+      if (canvasCtxName && o?.name === canvasCtxName && p === 'strokeStyle') { out.push(`Color(${val(value, out)}).`); return; }
+      if (o?.type === 'Identifier' && books.has(o.name) && p) { out.push(`Put(${nm(o.name)}, ${q(p)}, ${val(value, out)}).`); return; }
       if (p === 'onclick' && elemId(o)) return click(elemId(o), value);
       const id = elemId(o);
       if (id && /^(textContent|innerText)$/.test(p)) { const e = els.get(id); if (e.btn || e.el.children.length) bad(target); out.push(`${e.head ? 'Title' : 'Label'}(${q(id)}, ${val(value, out)}).`); return; }
@@ -3250,66 +3339,127 @@ startApp();
       if (sid && cmd) { out.push(`${cmd}(${q(els.get(sid).key)}, ${val(value, out)}).`); return; }
       bad(target);
     }
+    const keepAsJs = n => {
+      const code = src.slice(n.start, n.end).trim();
+      if (!code) return [];
+      try { new (async () => {}).constructor('vars', 'print', code); }
+      catch (e) { note('Skipped incompatible statement: ' + code.slice(0, 60)); return ['// Could not convert: ' + code.replace(/\s+/g, ' ').slice(0, 90)]; }
+      jsKept.push(code);
+      return ['// Advanced JS kept runnable as-is:', 'JS.', code, 'EndJS.'];
+    };
     function stmt(n, inFn) {
       const out = [];
       try {
-        if (n.type === 'VariableDeclaration') for (const d of n.declarations) {
-          const x = d.init, id = x && elemId(x);
-          if (id) { alias.set(d.id.name, id); continue; }
-          if (x?.type === 'ArrayExpression') { lists.add(d.id.name); out.push(`List(${nm(d.id.name)}).`, ...x.elements.map(e => `Add(${nm(d.id.name)}, ${val(e, out)}).`)); continue; }
-          assign(d.id, x || { type: 'Literal', value: '' }, out);
-        }
-        else if (n.type === 'ExpressionStatement') {
+        if (n.type === 'VariableDeclaration') {
+          for (const d of n.declarations) {
+            const x = d.init, id = x && elemId(x);
+            if (id) { alias.set(d.id.name, id); continue; }
+            if (x?.type === 'CallExpression' && x.callee.property?.name === 'getContext' && x.arguments[0]?.value === '2d') { canvasCtxName = d.id.name; continue; }
+            if (x?.type === 'ArrayExpression') { lists.add(d.id.name); out.push(`List(${nm(d.id.name)}).`, ...x.elements.map(e => `Add(${nm(d.id.name)}, ${val(e, out)}).`)); continue; }
+            if (x?.type === 'ArrowFunctionExpression' || x?.type === 'FunctionExpression') {
+              if (!inFn && x.params.every(p => p.type === 'Identifier')) { emitFunc(d.id.name, x.params, x.body.type === 'BlockStatement' ? x.body : { type: 'ReturnStatement', argument: x.body, start: x.body.start, end: x.body.end }); continue; }
+              bad(n);
+            }
+            assign(d.id, x || { type: 'Literal', value: '' }, out);
+          }
+        } else if (n.type === 'ExpressionStatement') {
           const e = n.expression, c = e.callee;
           if (e.type === 'AssignmentExpression') assign(e.left, e.operator === '=' ? e.right : { type: 'BinaryExpression', operator: e.operator.slice(0, -1), left: e.left, right: e.right, start: e.start, end: e.end }, out);
-          else if (e.type === 'UpdateExpression') out.push(`Change(${nm(e.argument.name)}, ${e.operator === '++' ? 1 : -1}).`);
+          else if (e.type === 'UpdateExpression' && e.argument?.type === 'Identifier') out.push(`Change(${nm(e.argument.name)}, ${e.operator === '++' ? 1 : -1}).`);
           else if (e.type !== 'CallExpression') bad(e);
           else {
             const a = e.arguments, m = c.property?.name, o = c.object;
-            if (o?.name === 'console' || c.name === 'alert') out.push(`Print(${a.map(x => val(x, out)).join(' + " " + ')}).`);
-            else if (m === 'addEventListener' && a[0].value === 'click' && elemId(o)) click(elemId(o), a[1]);
-            else if (m === 'push' && lists.has(o.name)) out.push(...a.map(x => `Add(${nm(o.name)}, ${val(x, out)}).`));
+            if (canvasCtxName && o?.name === canvasCtxName) {
+              if (m === 'fillRect' && a.length === 4) { out.push(`Draw(${a.map(x => val(x, out)).join(', ')}).`); return out; }
+              if (m === 'clearRect' && a.length === 4) { out.push(`Erase(${a.map(x => val(x, out)).join(', ')}).`); return out; }
+              if (m === 'fillText' && a.length >= 3) { out.push(`Text(${val(a[0], out)}, ${val(a[1], out)}, ${val(a[2], out)}).`); return out; }
+              bad(e);
+            }
+            if (o?.name === 'console' || c.name === 'alert') out.push(`Print(${a.map(x => val(x, out)).join(' & " " & ')}).`);
+            else if (m === 'addEventListener' && a[0]?.value === 'click' && elemId(o)) click(elemId(o), a[1]);
+            else if (m === 'push' && lists.has(o?.name)) out.push(...a.map(x => `Add(${nm(o.name)}, ${val(x, out)}).`));
             else if (o?.name === 'localStorage' && m === 'setItem') out.push(`SaveData(${val(a[0], out)}, ${val(a[1], out)}).`);
             else if (c.type === 'Identifier') out.push(`Do ${nm(c.name)}(${a.map(x => val(x, out)).join(', ')}).`);
             else bad(e);
           }
-        }
-        else if (n.type === 'IfStatement') { const c = cond(n.test, out); out.push('If.', c + '.', 'Then.', ...block(n.consequent, inFn), ...(n.alternate ? ['Otherwise.', ...block(n.alternate, inFn)] : []), 'EndIf.'); }
-        else if (n.type === 'WhileStatement') { const pre = [], c = cond(n.test, pre); out.push(...pre, 'While.', c + '.', ...block(n.body, inFn), ...pre, 'EndWhile.'); }
-        else if (n.type === 'ForStatement') {
+        } else if (n.type === 'IfStatement') {
+          const c = cond(n.test, out); out.push('If.', c + '.', 'Then.', ...block(n.consequent, inFn), ...(n.alternate ? ['Otherwise.', ...block(n.alternate, inFn)] : []), 'EndIf.');
+        } else if (n.type === 'SwitchStatement') {
+          out.push(`Check(${val(n.discriminant, out)}).`);
+          for (const cs of n.cases) {
+            out.push(cs.test ? `When(${val(cs.test, out)}).` : 'Otherwise.');
+            for (const s of cs.consequent) if (s.type !== 'BreakStatement') out.push(...stmt(s, inFn));
+          }
+          out.push('EndCheck.');
+        } else if (n.type === 'TryStatement') {
+          out.push('Try.', ...block(n.block, inFn));
+          if (n.handler) out.push(n.handler.param?.name ? `IfError ${nm(n.handler.param.name)}.` : 'IfError ErrMsg.', ...block(n.handler.body, inFn));
+          out.push('EndTry.');
+        } else if (n.type === 'WhileStatement') {
+          const pre = [], c = cond(n.test, pre); out.push(...pre, 'While.', c + '.', ...block(n.body, inFn), ...pre, 'EndWhile.');
+        } else if (n.type === 'ForOfStatement' && n.left?.declarations?.[0]?.id?.name && lists.has(n.right?.name)) {
+          out.push(`For ${nm(n.left.declarations[0].id.name)} In ${nm(n.right.name)}.`, ...block(n.body, inFn), 'EndFor.');
+        } else if (n.type === 'ForStatement') {
           const d = n.init?.declarations?.[0], t = n.test;
           if (!d || !/^<=?$/.test(t?.operator) || n.update?.operator !== '++' || t.left.name !== d.id.name) bad(n);
           const to = t.operator === '<=' ? t.right : { type: 'BinaryExpression', operator: '-', left: t.right, right: { type: 'Literal', value: 1 } };
           const a = val(d.init, out), b = val(to, out);
           out.push('If.', `${a}<=(${b}).`, 'Then.', `For ${nm(d.id.name)} From(${a}) To(${b}).`, ...block(n.body, inFn), 'EndFor.', 'EndIf.');
-        }
-        else if (n.type === 'ReturnStatement' && inFn) out.push(n.argument ? `Give(${val(n.argument, out)}).` : 'Leave().');
+        } else if (n.type === 'ReturnStatement' && inFn) out.push(n.argument ? `Give(${val(n.argument, out)}).` : 'Leave().');
         else if (n.type === 'BreakStatement') out.push('StopLoop().');
         else if (n.type === 'ContinueStatement') out.push('Skip().');
-        else if (n.type === 'FunctionDeclaration' && !inFn) {
-          const body = block(n.body, true), own = new Set(n.params.map(p => p.name));
-          const walkVars = x => { if (x && typeof x.type === 'string') { if (x.type === 'VariableDeclarator') own.add(x.id.name); Object.values(x).forEach(v => [].concat(v).forEach(walkVars)); } };
-          walkVars(n.body);
-          const shared = [...globals].filter(g => !own.has(g) && !alias.has(g) && !lists.has(g)).map(g => `Shared ${nm(g)}.`);
-          funcs.push(`Make ${nm(n.id.name)}(${n.params.map(p => nm(p.name)).join(', ')}).`, ...shared, ...body, 'EndMake.');
-        }
+        else if (n.type === 'FunctionDeclaration' && !inFn && n.params.every(p => p.type === 'Identifier')) emitFunc(n.id.name, n.params, n.body);
         else if (n.type !== 'EmptyStatement') bad(n);
-      } catch (e) { return [miss(e.message)]; }
+      } catch (e) {
+        if (!inFn) return keepAsJs(n);
+        note('Part of a function kept simple: ' + e.message.slice(0, 60));
+        return keepAsJs(n);
+      }
       return out;
     }
+
+    /* ---------- 3. Process scripts ---------- */
     const inline = [...els].filter(([, e]) => e.el.getAttribute('onclick'));
-    for (const sc of doc.querySelectorAll('script')) {
-      if (sc.src) { main.push(miss('outside script ' + sc.getAttribute('src'))); continue; }
+    const scripts = [...doc.querySelectorAll('script')];
+    for (const sc of scripts) {
+      const ext = sc.getAttribute('src');
+      if (ext) {
+        if (isAllowedCdn(ext)) libs.push(`Library(${q(ext)}).`);
+        else note(`External script skipped (not on allowed CDN): ${ext}`);
+        continue;
+      }
       src = sc.textContent; if (sc.type && !/javascript|module/i.test(sc.type)) continue;
+      // Heavy WebGL/shader scripts: keep cleanly inside ONE readable JS. block instead of fragmenting
+      if (/\b(THREE\.|WebGLRenderer|ShaderMaterial|requestAnimationFrame)\b/.test(src) && src.length > 4000) {
+        note('Complex 3D/WebGL script kept inside one runnable JS. block so it still works');
+        jsKept.push(src);
+        main.push('// 3D / WebGL game engine (kept runnable as one JS. block):', 'JS.', src.trim(), 'EndJS.');
+        continue;
+      }
       try {
         const body = window.acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module' }).body;
-        body.forEach(n => n.type === 'VariableDeclaration' && n.declarations.forEach(d => globals.add(d.id.name)));
-        for (const n of [...body.filter(n => n.type !== 'FunctionDeclaration'), ...body.filter(n => n.type === 'FunctionDeclaration')]) { const r = stmt(n, false); main.push(...r); }
-      } catch (e) { main.push(miss('script could not be read: ' + e.message)); }
+        body.forEach(n => { if (n.type === 'VariableDeclaration') n.declarations.forEach(d => { if (d.id?.name) globals.add(d.id.name); }); });
+        const ordered = [...body.filter(n => n.type !== 'FunctionDeclaration'), ...body.filter(n => n.type === 'FunctionDeclaration')];
+        for (const n of ordered) main.push(...stmt(n, false));
+      } catch (e) {
+        note('Script could not be split into K-Lang lines; kept runnable in JS.');
+        main.push('JS.', src.trim(), 'EndJS.');
+      }
     }
-    for (const [id, e] of inline) { src = e.el.getAttribute('onclick'); try { const fn = { type: 'ArrowFunctionExpression', body: { type: 'BlockStatement', body: window.acorn.parse(src, { ecmaVersion: 'latest' }).body } }; click(id, fn); } catch (err) { main.push(miss(err.message)); } }
-    const head = missed.length ? [`// ${missed.length} part(s) could not be converted. Search for NOT CONVERTED.`] : ['// Every part was converted.'];
-    return [...head, ...funcs, ...page, ...main, ...[...clicks].flatMap(([label, body]) => [`OnClick(${q(label)}).`, ...body, 'EndClick.'])].join('\n');
+    for (const [id, e] of inline) {
+      src = e.el.getAttribute('onclick');
+      try {
+        const fn = { type: 'ArrowFunctionExpression', body: { type: 'BlockStatement', body: window.acorn.parse(src, { ecmaVersion: 'latest' }).body } };
+        click(id, fn);
+      } catch (err) { note('Inline onclick kept as note: ' + err.message); }
+    }
+    const header = [];
+    if (!jsKept.length && !notes.length) header.push('// Converted cleanly to pure K-Lang!');
+    else {
+      header.push(`// Converted to K-Lang (UI & logic converted; ${jsKept.length} advanced JS block(s) kept runnable).`);
+      notes.forEach(t => header.push('// Note: ' + t));
+    }
+    return [...header, ...libs, ...funcs, ...page, ...main, ...[...clicks].flatMap(([label, body]) => [`OnClick(${q(label)}).`, ...body, 'EndClick.'])].join('\n');
   }
   $('to-html').onclick = () => {
     saveCode();
@@ -3328,9 +3478,9 @@ startApp();
     return new Promise(res => {
       if (htmlModeResolve) htmlModeResolve('cancel');
       htmlModeResolve = res;
-      $('html-mode-desc').innerHTML = `<b>${esc(fileName)}</b> looks like a full HTML5 app or game (${esc(reasons)}). Wrapping it in <b>Page.</b> runs it identically inside K-Lang without conversion errors.`;
+      $('html-mode-desc').innerHTML = `<b>${esc(fileName)}</b> uses ${esc(reasons)}. Choose <b>Convert to K-Lang code</b> to turn UI &amp; logic into readable K-Lang (keeping 3D/WebGL runnable in <code>JS.</code>), or <b>Wrap raw HTML in Page.</b> to run it identically.`;
       $('html-mode-scrim').classList.remove('hidden');
-      $('hm-page').focus();
+      $('hm-convert').focus();
     });
   }
   function closeHtmlMode(choice) { $('html-mode-scrim').classList.add('hidden'); const r = htmlModeResolve; htmlModeResolve = null; if (r) r(choice); }

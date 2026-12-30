@@ -1,4 +1,4 @@
-# K-Lang (v27.3)
+# K-Lang (v27.4)
 
 > **Status:** Under active development — feedback, bug reports, and ideas are welcome via GitHub Issues.
 
@@ -70,6 +70,7 @@ Print(Who).
 
 ## Changelog
 
+- **v27.4** — Major **HTML → K-Lang** converter upgrade: fixed the 21,000-line `Shared` variable explosion (now emits `Shared` only for globals actually used inside each function), added conversion for `for..of`, `switch`/`case`, `try`/`catch`, objects (`Book`/`Put`), arrow functions, ternaries, `Math.min/max/pow/sin/cos/tan/random`, string methods (`Upper`/`Lower`/`Tidy`/`Includes`/`Swap`/`Split`/`Join`), `JSON.parse`/`JSON.stringify`, inline math, Canvas 2D (`Setup`/`Color`/`Draw`/`Erase`/`Text`), and allowed CDN `<script src>` → `Library()`, while keeping complex WebGL/Three.js code runnable inside clean labeled `JS.` blocks instead of deleting it as `// NOT CONVERTED:`.
 - **v27.3** — Smart HTML import (detects full Canvas/WebGL/3D HTML5 apps like *Sky Fleet* and offers 1-tap **Wrap in `Page.`** so they run 100% identically; raises HTML import limit to 5 MB), fixed `Background()` to accept CSS gradients, prevented `fromHtml` from generating variable names that shadow commands (e.g. `size`), and fixed mobile header logo wrapping.
 - **v27.2** — Added pinned **Import** and **Export** buttons next to the file tabs bar (`.klang`, add as tab, `.html`, `.json` backup, paste code, copy to clipboard) and fixed multi-file Undo on `Open`.
 - **v27.1** — Upgraded **K-Lang → HTML5** converter (auto-run, theme parity, in-page `Ask` dialog, `Page.` close hook, SHA-256 keys, safe storage fallback, responsive 3D canvas) and fixed multi-file round-trip in **HTML → K-Lang**.
