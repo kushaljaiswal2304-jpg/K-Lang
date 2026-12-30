@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0a0c">
-<title>K-Lang v27.2 IDE</title>
+<title>K-Lang v27.3 IDE</title>
 <style>
   :root {
     color-scheme: dark;
@@ -48,7 +48,7 @@
   /* ---------- app shell ---------- */
   .app { flex:1; min-height:0; display:flex; flex-direction:column; }
   .bar { flex:none; height:60px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px; padding-top:env(safe-area-inset-top); border-width:0 0 1px; }
-  .logo { display:flex; align-items:center; gap:8px; font-weight:800; font-size:18px; letter-spacing:-.01em; }
+  .logo { flex:none; display:flex; align-items:center; gap:6px; font-weight:800; font-size:18px; letter-spacing:-.01em; white-space:nowrap; }
   .logo .mark { width:32px; height:32px; border-radius:10px; font-size:16px; }
   .logo small { font-size:10px; font-weight:700; color:var(--accent-2); border:1px solid var(--border); padding:2px 6px; border-radius:99px; }
   .tabs { display:flex; padding:4px; gap:2px; background:rgba(0,0,0,.5); border:1px solid var(--border); border-radius:14px; }
@@ -187,7 +187,8 @@
   .ask-sheet .row .btn { flex:1; }
   .toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:800; max-width:90vw; display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:14px; font-size:14px; background:var(--panel-solid); border:1px solid var(--border); box-shadow:0 10px 40px rgba(0,0,0,.6); }
   .toast button { background:none; border:0; color:var(--accent-2); font-weight:700; font-size:14px; }
-  @media (max-width:380px){ .logo small{display:none} .tabs button{padding:8px 12px} }
+  @media (max-width:460px){ .bar{padding:0 8px;gap:5px} .logo{font-size:15px} .logo .mark{width:28px;height:28px;font-size:14px} .tabs button{padding:7px 10px;font-size:13px} .icon-btn{width:34px;height:34px;border-radius:10px} }
+  @media (max-width:390px){ .logo small{display:none} .tabs button{padding:7px 9px} }
   #home-scrim { align-items:stretch; }
   #home-scrim .sheet { max-height:none; height:100%; border-radius:0; }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important} }
@@ -199,7 +200,7 @@
 <div id="auth" class="auth">
   <form class="auth-box glass" id="auth-form" autocomplete="off">
     <div class="brand"><span class="mark">K</span>-Lang</div>
-    <p class="auth-sub">Easy plain-English coding anywhere. Version 27.2.</p>
+    <p class="auth-sub">Easy plain-English coding anywhere. Version 27.3.</p>
     <label class="field"><span>Local profile name</span><input id="auth-user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>
     <label class="field"><span>Passcode (min 4 chars)</span><input id="auth-pass" type="password" maxlength="64"></label>
     <p class="auth-msg" id="auth-msg" role="alert"></p>
@@ -211,7 +212,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="app hidden">
   <header class="bar glass">
-    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v27.2</small></div>
+    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v27.3</small></div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button id="tab-code" role="tab" aria-selected="true">Code</button>
       <button id="tab-output" role="tab" aria-selected="false">Output</button>
@@ -387,6 +388,18 @@
       <button type="button" class="io-opt" id="exp-html"><div><b>Export standalone HTML5 app</b><small>Bundles engine, theme, canvas, UI, and multi-file Include()</small></div><span class="tag">.html</span></button>
       <button type="button" class="io-opt" id="exp-backup"><div><b>Export all projects backup</b><small>Download every project and history snapshot in one file</small></div><span class="tag">.json</span></button>
       <button type="button" class="io-opt" id="exp-copy"><div><b>Copy current file</b><small>Copy active file code straight to your clipboard</small></div><span class="tag">copy</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim hidden" id="html-mode-scrim" style="z-index:760">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="html-mode-title">
+    <h2 id="html-mode-title">How should we import this HTML?</h2>
+    <p id="html-mode-desc" style="margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5">This looks like a full HTML5 app or game. Wrapping it in <b>Page.</b> lets it run 100% identically inside K-Lang.</p>
+    <div class="io-list">
+      <button type="button" class="io-opt" id="hm-page"><div><b>Wrap in Page. (Recommended)</b><small>Runs WebGL, Three.js, Canvas, CSS &amp; JS exactly as built</small></div><span class="tag">best</span></button>
+      <button type="button" class="io-opt" id="hm-convert"><div><b>Convert to K-Lang commands</b><small>Best only for simple pages (buttons, labels, basic JS)</small></div><span class="tag">convert</span></button>
+      <button type="button" class="btn ghost block" id="hm-cancel" style="margin-top:4px">Cancel</button>
     </div>
   </div>
 </div>
@@ -1852,7 +1865,7 @@ Print("Loaded: " + Saved).
 EndClick.` }
   ];
 
-  const KL = { version:'27.2', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
+  const KL = { version:'27.3', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
     run(source, host) { const c = compile(source); if (!c.ok) return { done: Promise.resolve(c), stop() {} }; return start(c.program, host); } };
   return KL;
 })();
@@ -2502,7 +2515,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     else if (op === 'Hide') st.display = 'none';
     else if (op === 'Show') st.display = st.flexDirection ? 'flex' : '';
     else if (op === 'Paint') st.color = colour(a);
-    else if (op === 'Background') st.background = colour(a);
+    else if (op === 'Background') { if (/url\s*\(/i.test(a) || !CSS.supports('background', a)) throw new Error(a + ' is not a colour or gradient.'); st.background = a; }
     else if (op === 'Font') st.fontFamily = a;
     else if (op === 'FontSize') st.fontSize = +a + 'px';
     else if (op === 'Bold') st.fontWeight = 'bold';
@@ -2702,6 +2715,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!$('ask-scrim').classList.contains('hidden')) closeAsk(null);
+    else if (!$('html-mode-scrim').classList.contains('hidden')) closeHtmlMode('cancel');
     else if (!$('import-scrim').classList.contains('hidden')) closeImport();
     else if (!$('export-scrim').classList.contains('hidden')) closeExport();
     else if (!$('menu-scrim').classList.contains('hidden')) closeMenu();
@@ -2822,7 +2836,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   $('btn-logout').onclick = () => { saveCode(); stopSession(); store.del('klang_session'); user = null; encKey = null; projCache = {}; closeMenu(); closeHome(); $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); $('auth-pass').value = ''; $('auth-user').focus(); };
 
   const REF = [
-    ['What is new in v27.2', 'Pinned Import & Export buttons sit beside the file tabs (.klang, new tab, HTML5 app, JSON backup, paste & copy). The HTML5 converter now auto-runs with theme parity, in-page Ask dialog, Page. close cleanup, and multi-file round-trip. Plus inline math (Score=(Score + 1).), & / JoinText / AddNums, Include("helpers")., breakpoints, and 🐞 step debugging.', 'Score=(10).\nScore=(Score + 5).\nPrint("Score: " & Score).\nJoinText("5", "2", Code).\nPrint(Code).'],
+    ['What is new in v27.3', 'Importing full HTML5 games/apps (like Three.js/Canvas games) now offers Wrap in Page. so they run 100% identically instead of breaking during conversion. Background() now supports CSS gradients too. Plus pinned Import/Export buttons, auto-running HTML5 export, inline math, & / JoinText / AddNums, Include("helpers")., breakpoints, and 🐞 step debugging.', 'Score=(10).\nScore=(Score + 5).\nPrint("Score: " & Score).\nJoinText("5", "2", Code).\nPrint(Code).'],
     ['Nested data & JSON', 'FromJSON(text, Out) turns JSON into a Book or List. ToJSON(Name, Out) turns a Book or List into JSON text. NestList(Parent, Child) and NestBook(Parent, "key", Child) store lists/books inside each other. Pick(Root, "path.1.name", Out) reads nested values (lists start at 1).', 'FromJSON("{\\"players\\":[{\\"name\\":\\"Ada\\"}]}", Data).\nPick(Data, "players.1.name", Who).\nPrint(Who).'],
     ['Multi-file projects & Safety', 'Add tabs with + File above the editor and pull them in with Include("name"). Version History and Export/Import Backup live in Home. Local profiles use PBKDF2 + AES-GCM when available. Imported JS./Library() code asks permission before running, and Page. runs in a sandboxed iframe with validated storage.', '// In helpers.klang:\nMake Greet(n).\nGive("Hi " & n).\nEndMake.\n// In main.klang:\nInclude("helpers").\nDo Greet("Sam") Into Msg.\nPrint(Msg).'],
     ['New drawing words', 'Turn(degrees) spins. Shift(x, y) moves the starting corner. Zoom(amount) makes things bigger. Fade(0 to 1) makes things see-through. Thickness(w) sets line width. Shadow(size, colour) adds a shadow; size 0 turns it off. Erase(x, y, width, height) rubs out an area. AlignText("center") lines up text. TextWidth(words, Name, size) measures text. ShowOnly(x, y, width, height) keeps drawing inside a box. Remember() keeps the current settings and GoBack() brings them back.', 'Remember().\nShift(100, 100).\nTurn(45).\nDraw(-25, -25, 50, 50).\nGoBack().'],
@@ -3117,7 +3131,7 @@ startApp();
     }
     if (!window.acorn) await loadLibrary('https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js');
     const funcs = [], page = [], main = [], clicks = new Map(), missed = [], els = new Map(), alias = new Map(), lists = new Set(), globals = new Set();
-    const taken = new Set([...KLang.controlWords, ...KLang.commandNames.slice(0, 11), 'repeat', 'js', 'and', 'or', 'not', 'math'].map(w => w.toLowerCase()));
+    const taken = new Set([...KLang.controlWords, ...KLang.commandNames, 'repeat', 'js', 'and', 'or', 'not', 'math'].map(w => w.toLowerCase()));
     const nm = n => { n = n.replace(/\$/g, 'S'); return taken.has(n.toLowerCase()) ? n + 'V' : n; };
     const q = t => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
     let temps = 0, auto = 0; const tmp = () => 'tmp' + (++temps);
@@ -3308,14 +3322,68 @@ startApp();
     const exportSrc = Object.keys(projFiles).length > 1 ? { files: { ...projFiles }, main: entry } : projFiles[entry];
     download(rawName + '.html', only ? c.program.body[0].html : toHtml(exportSrc, rawName)); toast('Saving HTML file');
   };
+  /* ---------- smart HTML import (Page. wrap vs convert) ---------- */
+  let htmlModeResolve = null;
+  function askHtmlMode(fileName, reasons) {
+    return new Promise(res => {
+      if (htmlModeResolve) htmlModeResolve('cancel');
+      htmlModeResolve = res;
+      $('html-mode-desc').innerHTML = `<b>${esc(fileName)}</b> looks like a full HTML5 app or game (${esc(reasons)}). Wrapping it in <b>Page.</b> runs it identically inside K-Lang without conversion errors.`;
+      $('html-mode-scrim').classList.remove('hidden');
+      $('hm-page').focus();
+    });
+  }
+  function closeHtmlMode(choice) { $('html-mode-scrim').classList.add('hidden'); const r = htmlModeResolve; htmlModeResolve = null; if (r) r(choice); }
+  $('hm-page').onclick = () => closeHtmlMode('page');
+  $('hm-convert').onclick = () => closeHtmlMode('convert');
+  $('hm-cancel').onclick = () => closeHtmlMode('cancel');
+  $('html-mode-scrim').addEventListener('click', e => { if (e.target === $('html-mode-scrim')) closeHtmlMode('cancel'); });
+
+  function detectComplexHtml(raw) {
+    const hits = [];
+    if (/<canvas\b/i.test(raw)) hits.push('Canvas');
+    if (/\b(three\.min\.js|WebGLRenderer|getContext\s*\(\s*['"]webgl)/i.test(raw)) hits.push('WebGL/3D');
+    if (/\brequestAnimationFrame\b/i.test(raw)) hits.push('animation loop');
+    if (/<script[^>]+src=/i.test(raw)) hits.push('external scripts');
+    if (hits.length) return hits.slice(0, 3).join(', ');
+    const lines = raw.split('\n').length;
+    if (lines > 120) return `${lines} lines`;
+    return '';
+  }
+  function wrapAsPage(raw) {
+    const clean = raw.replace(/\r\n?/g, '\n');
+    const hasEndPage = /^\s*EndPage\s*\./im.test(clean);
+    if (hasEndPage) throw new Error('This HTML contains a line starting with "EndPage." which cannot be wrapped directly.');
+    return `Page.\n${clean}\nEndPage.`;
+  }
+
   $('from-html').onclick = () => $('html-file').click();
   $('html-file').addEventListener('change', async e => {
     const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    if (file.size > 1000000) return toast('That file is too big (1 MB max)');
+    if (file.size > 5000000) return toast('That file is too big (5 MB max)');
     try {
-      const code = await fromHtml(await file.text()), prev = { files: { ...projFiles }, active: activeFile }, was = store.get('klang_current_' + user); stopSession(); setCode(code, '', { untrusted: true }); closeMenu(); switchTab('code');
+      const raw = await file.text();
+      const prev = { files: { ...projFiles }, active: activeFile }, was = store.get('klang_current_' + user);
+      const doc = new DOMParser().parseFromString(raw, 'text/html');
+      if (doc.getElementById('klang-source')) {
+        const code = await fromHtml(raw);
+        stopSession(); setCode(code, '', { untrusted: true }); closeMenu(); switchTab('code');
+        return toast('Restored K-Lang project from ' + file.name, 'Undo', () => setCode(prev, was));
+      }
+      const complexReason = detectComplexHtml(raw);
+      if (complexReason) {
+        closeMenu();
+        const choice = await askHtmlMode(file.name, complexReason);
+        if (choice === 'cancel') return;
+        if (choice === 'page') {
+          stopSession(); setCode(wrapAsPage(raw), '', { untrusted: true }); switchTab('code');
+          return toast(`Wrapped ${file.name} in Page. — press ▶ to play!`, 'Undo', () => setCode(prev, was));
+        }
+      }
+      const code = await fromHtml(raw);
+      stopSession(); setCode(code, '', { untrusted: true }); closeMenu(); switchTab('code');
       toast('Converted to K-Lang. Check the first line.', 'Undo', () => setCode(prev, was));
-    } catch (err) { toast('Could not convert: ' + String(err.message).slice(0, 80)); }
+    } catch (err) { toast('Could not import: ' + String(err.message).slice(0, 90)); }
   });
 
   /* ---------- boot ---------- */

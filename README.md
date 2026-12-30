@@ -1,4 +1,4 @@
-# K-Lang (v27.2)
+# K-Lang (v27.3)
 
 > **Status:** Under active development — feedback, bug reports, and ideas are welcome via GitHub Issues.
 
@@ -70,6 +70,7 @@ Print(Who).
 
 ## Changelog
 
+- **v27.3** — Smart HTML import (detects full Canvas/WebGL/3D HTML5 apps like *Sky Fleet* and offers 1-tap **Wrap in `Page.`** so they run 100% identically; raises HTML import limit to 5 MB), fixed `Background()` to accept CSS gradients, prevented `fromHtml` from generating variable names that shadow commands (e.g. `size`), and fixed mobile header logo wrapping.
 - **v27.2** — Added pinned **Import** and **Export** buttons next to the file tabs bar (`.klang`, add as tab, `.html`, `.json` backup, paste code, copy to clipboard) and fixed multi-file Undo on `Open`.
 - **v27.1** — Upgraded **K-Lang → HTML5** converter (auto-run, theme parity, in-page `Ask` dialog, `Page.` close hook, SHA-256 keys, safe storage fallback, responsive 3D canvas) and fixed multi-file round-trip in **HTML → K-Lang**.
 - **v27.0** — Fixed 7 minor bugs; added inline math, `&`/`JoinText`/`AddNums`, nested JSON/Lists/Books (`FromJSON`, `ToJSON`, `NestList`, `NestBook`, `Pick`), `Class ... Extends` + `Start()`, multi-file tabs & `Include()`, IndexedDB + backups + history, autocomplete bar, step debugger, PBKDF2/AES-GCM local profiles, untrusted `JS.`/`Library()` trust prompt + Safe Worker, and hardened `Page.` sandbox.
