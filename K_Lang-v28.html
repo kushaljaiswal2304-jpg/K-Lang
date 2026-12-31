@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0a0c">
-<title>K-Lang v28.1 IDE</title>
+<title>K-Lang v28.2 IDE</title>
 <style>
   :root {
     color-scheme: dark;
@@ -129,7 +129,7 @@
   .canvas-card { padding:10px; border-radius:20px; max-width:100%; }
   canvas { display:block; max-width:100%; height:auto; border-radius:12px; background:#111; touch-action:none; box-shadow:0 10px 40px rgba(0,0,0,.6); }
   #ui-overlay { width:100%; max-width:440px; display:flex; flex-direction:column; gap:10px; }
-  #ui-overlay input { width:100%; padding:14px 16px; font-size:16px; border-radius:14px; border:1px solid var(--border); background:var(--panel-solid); color:var(--text); }
+  #ui-overlay input, #ui-overlay select { width:100%; padding:14px 16px; font-size:16px; border-radius:14px; border:1px solid var(--border); background:var(--panel-solid); color:var(--text); }
   #ui-overlay button { padding:14px; font-size:15px; font-weight:700; border-radius:14px; border:0; background:var(--accent); color:var(--on-accent); }
   #ui-overlay button:active { transform:scale(.98); }
   .empty { color:var(--muted); text-align:center; font-size:14px; padding:30px 10px; line-height:1.6; }
@@ -200,7 +200,7 @@
 <div id="auth" class="auth">
   <form class="auth-box glass" id="auth-form" autocomplete="off">
     <div class="brand"><span class="mark">K</span>-Lang</div>
-    <p class="auth-sub">Easy plain-English coding anywhere. Version 28.1.</p>
+    <p class="auth-sub">Easy plain-English coding anywhere. Version 28.2.</p>
     <label class="field"><span>Local profile name</span><input id="auth-user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>
     <label class="field"><span>Passcode (min 4 chars)</span><input id="auth-pass" type="password" maxlength="64"></label>
     <p class="auth-msg" id="auth-msg" role="alert"></p>
@@ -212,7 +212,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="app hidden">
   <header class="bar glass">
-    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v28.1</small></div>
+    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v28.2</small></div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button id="tab-code" role="tab" aria-selected="true">Code</button>
       <button id="tab-output" role="tab" aria-selected="false">Output</button>
@@ -399,7 +399,7 @@
     <h2 id="html-mode-title">How should we import this HTML?</h2>
     <p id="html-mode-desc" style="margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5">This looks like a full HTML5 app or game. Wrapping it in <b>Page.</b> lets it run 100% identically inside K-Lang.</p>
     <div class="io-list">
-      <button type="button" class="io-opt" id="hm-convert"><div><b>Convert to K-Lang code</b><small>Turns HTML UI, styles &amp; JS logic into readable K-Lang (keeps 3D/WebGL runnable in JS.)</small></div><span class="tag">K-Lang</span></button>
+      <button type="button" class="io-opt" id="hm-convert"><div><b>Convert to K-Lang code</b><small>Turns HTML UI, styles &amp; JS into readable, runnable K-Lang (uses Screen. for 3D/WebGL apps)</small></div><span class="tag">K-Lang</span></button>
       <button type="button" class="io-opt" id="hm-page"><div><b>Wrap raw HTML in Page.</b><small>Runs WebGL, Three.js &amp; custom HTML5 games 100% identically without rewriting</small></div><span class="tag">exact</span></button>
       <button type="button" class="btn ghost block" id="hm-cancel" style="margin-top:4px">Cancel</button>
     </div>
@@ -420,7 +420,7 @@ const KLang = (function () {
     print:{name:'Print',min:1,max:1}, ask:{name:'Ask',min:1,max:2},
     savedata:{name:'SaveData',min:2,max:2}, loaddata:{name:'LoadData',min:1,max:2},
     setup:{name:'Setup',min:2,max:2}, color:{name:'Color',min:1,max:1}, draw:{name:'Draw',min:4,max:4},
-    textinput:{name:'TextInput',min:1,max:2}, button:{name:'Button',min:1,max:1}, onclick:{name:'OnClick',min:1,max:1},
+    textinput:{name:'TextInput',min:1,max:2}, choice:{name:'Choice',min:1,max:101}, button:{name:'Button',min:1,max:1}, onclick:{name:'OnClick',min:1,max:1},
     read:{name:'Read',min:1,max:2}, settext:{name:'SetText',min:2,max:2},
     circle:{name:'Circle',min:3,max:3}, line:{name:'Line',min:4,max:5}, box:{name:'Box',min:4,max:5},
     text:{name:'Text',min:3,max:4}, gradient:{name:'Gradient',min:2,max:2}, image:{name:'Image',min:5,max:5},
@@ -461,7 +461,7 @@ const KLang = (function () {
     textwidth:{name:'TextWidth',min:2,max:3,sig:'vnv'},
     random:{name:'Random',min:3,max:3,sig:'vvn'}, list:{name:'List',min:1,max:1,sig:'n'}, add:{name:'Add',min:2,max:2,sig:'nv'}, get:{name:'Get',min:3,max:3,sig:'nvn'}, set:{name:'Set',min:3,max:3,sig:'nvv'}, remove:{name:'Remove',min:2,max:2,sig:'nv'}, size:{name:'Size',min:2,max:2,sig:'nn'}, savelist:{name:'SaveList',min:2,max:2,sig:'vn'}, loadlist:{name:'LoadList',min:2,max:2,sig:'vn'}, sprite:{name:'Sprite',min:6,max:6,sig:'vvvvvv'}, move:{name:'Move',min:3,max:3,sig:'vvv'}, place:{name:'Place',min:3,max:3,sig:'vvv'}, position:{name:'Position',min:3,max:3,sig:'vnn'}, delete:{name:'Delete',min:1,max:1,sig:'v'}, showsprites:{name:'ShowSprites',min:0,max:0,sig:''}, touching:{name:'Touching',min:3,max:3,sig:'vvn'}, key:{name:'Key',min:2,max:2,sig:'vn'}, touch:{name:'Touch',min:3,max:3,sig:'nnn'}, beep:{name:'Beep',min:2,max:2,sig:'vv'}, sound:{name:'Sound',min:1,max:1,sig:'v'}, music:{name:'Music',min:1,max:1,sig:'v'}, stopsound:{name:'StopSound',min:0,max:0,sig:''}, frame:{name:'Frame',min:0,max:0,sig:''}, stopgame:{name:'StopGame',min:0,max:0,sig:''}
   };
-  const CONTROL = ['If','Then','Otherwise','EndIf','EndClick','While','EndWhile','EndRepeat','Until','EndUntil','Check','When','EndCheck','Firstly','So','Now','OrIf','Make','EndMake','Do','Give','Leave','StopLoop','Skip','For','EndFor','Try','IfError','EndTry','MustBe','Shared','Private','Class','Extends','New','Method','EndMethod','Tell','Use','Page','EndPage','Include'];
+  const CONTROL = ['If','Then','Otherwise','EndIf','EndClick','While','EndWhile','EndRepeat','Until','EndUntil','Check','When','EndCheck','Firstly','So','Now','OrIf','Make','EndMake','Do','Give','Leave','StopLoop','Skip','For','EndFor','Try','IfError','EndTry','MustBe','Shared','Private','Class','Extends','New','Method','EndMethod','Tell','Use','Page','EndPage','Screen','EndScreen','Style','EndStyle','EndSection','Include'];
   /* word, number, list and book commands. sig: v = value, n = name */
   class Sig { constructor(kind, v) { this.kind = kind; this.v = v; } }
   const LIB = {};
@@ -653,7 +653,7 @@ const KLang = (function () {
 
   const COMMAND_NAMES = [...new Set(Object.values(COMMANDS).map(c => c.name))];
   const HIGHLIGHT_NAMES = [...new Set([...Object.keys(COMMANDS), ...COMMAND_NAMES.map(s => s.toLowerCase())])];
-  const EXTRA_RESERVED = ['repeat', 'endrepeat', 'js', 'endjs', 'and', 'or', 'not', 'extends'];
+  const EXTRA_RESERVED = ['repeat', 'endrepeat', 'js', 'endjs', 'and', 'or', 'not', 'extends', 'style', 'endstyle', 'screen', 'endscreen', 'endsection'];
   const SOFT_CONTROL = new Set(['new']); // kept assignable so older programs like Random(0, 10, New) still work
   const RESERVED = new Set([...COMMAND_NAMES.slice(0, 11), ...CONTROL.filter(w => !SOFT_CONTROL.has(w.toLowerCase())), ...EXTRA_RESERVED].map(s => s.toLowerCase()));
   const ALL_CMD_LOWER = new Set(COMMAND_NAMES.map(s => s.toLowerCase()));
@@ -813,6 +813,180 @@ const KLang = (function () {
     throw new KError(line, 'After If. I need a condition like Name=("KJ"). or Score>("10").');
   }
 
+
+  /* ---------- Screen. builder (readable K-Lang UI + Style + JS -> sandboxed HTML5) ---------- */
+  const SCREEN_TAGS = new Set(['div','span','i','b','em','strong','small','code','pre','ul','ol','li','table','thead','tbody','tr','th','td','form','label','header','footer','nav','main','article','aside','section','br','hr','svg','p','h1','h2','h3','h4','h5','h6']);
+  const SCREEN_ATTR_BLOCK = /^(on[a-z]+|srcdoc|formaction|xmlns:xlink)$/i;
+  const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const parseChoiceOpt = raw => {
+    const t = String(raw ?? '');
+    const selected = t.endsWith('*');
+    const body = selected ? t.slice(0, -1) : t;
+    const colon = body.indexOf(':');
+    const value = colon >= 0 ? body.slice(0, colon) : body;
+    const label = colon >= 0 ? body.slice(colon + 1) : body;
+    return { value, label, selected };
+  };
+  function compileScreen(screen, fileName, jsBlocks, libUrls) {
+    const root = { tag: 'body', attrs: {}, children: [] };
+    const stack = [root];
+    const byId = new Map();
+    const styles = [], fonts = [], libs = [], scripts = [];
+    const cur = () => stack[stack.length - 1];
+    const addNode = (node, id) => {
+      if (id) { node.attrs.id = id; byId.set(id, node); }
+      cur().children.push(node);
+      return node;
+    };
+    const needTarget = (id, line, who) => {
+      const target = byId.get(id);
+      if (!target) throw new KError(line, `${who}: there is no screen item called "${id}" above this line.`);
+      return target;
+    };
+    for (const entry of screen.items) {
+      if (entry.kind === 'style') { styles.push(entry.code); continue; }
+      if (entry.kind === 'js') {
+        try { new Function(entry.code); }
+        catch (e) { throw new KError(entry.line, 'JavaScript error in Screen: ' + e.message); }
+        jsBlocks.push({ file: fileName, line: entry.line, code: entry.code });
+        scripts.push(entry.code);
+        continue;
+      }
+      const ln = entry.line, t = entry.text;
+      if (/^endsection$/i.test(t) || /^endsection\s*\(\s*\)$/i.test(t)) {
+        if (stack.length <= 1) throw new KError(ln, 'EndSection. has no matching Section() above it.');
+        stack.pop(); continue;
+      }
+      const cm = t.match(/^([A-Za-z_]\w*)\s*\(([\s\S]*)\)$/);
+      if (!cm) throw new KError(ln, `I don't understand this Screen line: ${t}`);
+      const cmd = cm[1].toLowerCase(), rawArgs = cm[2].trim() ? splitTop(cm[2], ',') : [];
+      const litStr = (idx, what) => {
+        if (rawArgs[idx] === undefined) throw new KError(ln, `${what} is missing.`);
+        const v = parseStr(rawArgs[idx].trim());
+        if (v === null) throw new KError(ln, `${what} must be text in "quotes".`);
+        return v;
+      };
+      const optStr = idx => {
+        if (rawArgs[idx] === undefined) return '';
+        const v = parseStr(rawArgs[idx].trim());
+        if (v === null) throw new KError(ln, `This value must be text in "quotes".`);
+        return v;
+      };
+      const optNum = (idx, fallback) => {
+        if (rawArgs[idx] === undefined) return fallback;
+        const v = rawArgs[idx].trim();
+        if (!/^\d+$/.test(v)) throw new KError(ln, `Expected a whole number here, got ${v}.`);
+        return Math.min(Math.max(parseInt(v, 10), 1), MAX_CANVAS);
+      };
+      if (cmd === 'library') {
+        const u = litStr(0, 'Library address');
+        if (!/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)\//i.test(u))
+          throw new KError(ln, 'Library needs an https:// address from cdnjs.cloudflare.com, cdn.jsdelivr.net or unpkg.com.');
+        libs.push(u); libUrls.push(u);
+      } else if (cmd === 'fontlink') {
+        const u = litStr(0, 'FontLink address');
+        if (!/^https:\/\/fonts\.googleapis\.com\//i.test(u))
+          throw new KError(ln, 'FontLink needs an https://fonts.googleapis.com/ address.');
+        fonts.push(u);
+      } else if (cmd === 'section') {
+        const id = rawArgs[0] !== undefined ? optStr(0) : '';
+        const cls = rawArgs[1] !== undefined ? optStr(1) : '';
+        const node = { tag: 'div', attrs: {}, children: [] };
+        if (cls) node.attrs.class = cls;
+        addNode(node, id);
+        stack.push(node);
+      } else if (cmd === 'canvas') {
+        const id = litStr(0, 'Canvas id');
+        const attrs = {};
+        if (rawArgs[1] !== undefined) attrs.width = String(optNum(1, 400));
+        if (rawArgs[2] !== undefined) attrs.height = String(optNum(2, 200));
+        addNode({ tag: 'canvas', attrs, children: [] }, id);
+      } else if (cmd === 'title') {
+        const id = litStr(0, 'Title id'), txt = rawArgs[1] !== undefined ? optStr(1) : '';
+        const lvl = rawArgs[2] !== undefined ? Math.min(Math.max(optNum(2, 2), 1), 6) : 2;
+        addNode({ tag: 'h' + lvl, attrs: {}, text: txt }, id);
+      } else if (cmd === 'label') {
+        const id = litStr(0, 'Label id'), txt = rawArgs[1] !== undefined ? optStr(1) : '';
+        addNode({ tag: 'p', attrs: {}, text: txt }, id);
+      } else if (cmd === 'button') {
+        const id = litStr(0, 'Button id'), txt = rawArgs[1] !== undefined ? optStr(1) : id;
+        addNode({ tag: 'button', attrs: {}, text: txt }, id);
+      } else if (cmd === 'choice') {
+        const id = litStr(0, 'Choice id');
+        const children = [];
+        for (let k = 1; k < rawArgs.length; k++) {
+          const o = parseChoiceOpt(litStr(k, `Choice option ${k}`));
+          const oa = { value: o.value };
+          if (o.selected) oa.selected = true;
+          children.push({ tag: 'option', attrs: oa, text: o.label });
+        }
+        addNode({ tag: 'select', attrs: {}, children }, id);
+      } else if (cmd === 'textinput') {
+        const id = litStr(0, 'TextInput id'), ph = rawArgs[1] !== undefined ? optStr(1) : '', val = rawArgs[2] !== undefined ? optStr(2) : '';
+        const attrs = { type: 'text' };
+        if (ph) attrs.placeholder = ph;
+        if (val) attrs.value = val;
+        addNode({ tag: 'input', attrs, voidEl: true }, id);
+      } else if (cmd === 'textarea') {
+        const id = litStr(0, 'TextArea id'), ph = rawArgs[1] !== undefined ? optStr(1) : '', val = rawArgs[2] !== undefined ? optStr(2) : '';
+        const attrs = {};
+        if (ph) attrs.placeholder = ph;
+        addNode({ tag: 'textarea', attrs, text: val }, id);
+      } else if (cmd === 'picture') {
+        const id = litStr(0, 'Picture id'), u = litStr(1, 'Picture address');
+        if (!/^(https?:|data:image\/)/i.test(u)) throw new KError(ln, 'Picture needs an https:// or data:image/ address.');
+        addNode({ tag: 'img', attrs: { src: u, alt: id }, voidEl: true }, id);
+      } else if (cmd === 'link') {
+        const id = litStr(0, 'Link id'), txt = litStr(1, 'Link text'), u = litStr(2, 'Link address');
+        if (!/^https?:\/\//i.test(u)) throw new KError(ln, 'A link must start with https:// or http://.');
+        addNode({ tag: 'a', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: txt }, id);
+      } else if (cmd === 'item') {
+        const tag = litStr(0, 'Item tag').toLowerCase(), id = rawArgs[1] !== undefined ? optStr(1) : '', txt = rawArgs[2] !== undefined ? optStr(2) : '';
+        if (!SCREEN_TAGS.has(tag)) throw new KError(ln, `Item tag "${tag}" is not allowed inside Screen.`);
+        addNode({ tag, attrs: {}, text: txt, voidEl: tag === 'br' || tag === 'hr' }, id);
+      } else if (cmd === 'class') {
+        const target = needTarget(litStr(0, 'Class id'), ln, 'Class');
+        target.attrs.class = (target.attrs.class ? target.attrs.class + ' ' : '') + litStr(1, 'Class name');
+      } else if (cmd === 'css') {
+        const target = needTarget(litStr(0, 'Css id'), ln, 'Css');
+        target.attrs.style = (target.attrs.style ? target.attrs.style + ';' : '') + litStr(1, 'Css text');
+      } else if (cmd === 'attr') {
+        const target = needTarget(litStr(0, 'Attr id'), ln, 'Attr');
+        const an = litStr(1, 'Attribute name'), av = litStr(2, 'Attribute value');
+        if (!/^[A-Za-z_:][A-Za-z0-9_.:-]*$/.test(an) || SCREEN_ATTR_BLOCK.test(an))
+          throw new KError(ln, `Attribute "${an}" is not allowed inside Screen.`);
+        if (/^(href|src|action)$/i.test(an) && /^\s*javascript:/i.test(av))
+          throw new KError(ln, `Unsafe URL in attribute "${an}".`);
+        target.attrs[an] = av;
+      } else {
+        throw new KError(ln, `Unknown Screen command: ${cm[1]}.`);
+      }
+    }
+    if (stack.length > 1) throw new KError(screen.line, 'A Section() inside Screen is missing EndSection.');
+    const renderNode = (node, ind) => {
+      const sp = '  '.repeat(ind);
+      const attrs = Object.entries(node.attrs || {}).map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${escHtml(v)}"`).join('');
+      if (node.voidEl) return `${sp}<${node.tag}${attrs}>`;
+      if (node.children && node.children.length) {
+        return `${sp}<${node.tag}${attrs}>\n${node.children.map(ch => renderNode(ch, ind + 1)).join('\n')}\n${sp}</${node.tag}>`;
+      }
+      return `${sp}<${node.tag}${attrs}>${escHtml(node.text || '')}</${node.tag}>`;
+    };
+    const safeCss = s => s.replace(/<\/style/gi, '<\\/style');
+    const safeJs = s => s.replace(/<\/script/gi, '<\\/script');
+    const head = [
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+      `<title>${escHtml(screen.title || 'K-Lang App')}</title>`,
+      ...fonts.map(u => `<link rel="stylesheet" href="${escHtml(u)}">`),
+      ...styles.map(c => `<style>\n${safeCss(c)}\n</style>`)
+    ].join('\n');
+    const bodyHtml = root.children.map(ch => renderNode(ch, 0)).join('\n');
+    const libTags = libs.map(u => `<script src="${escHtml(u)}"><\/script>`).join('\n');
+    const jsTags = scripts.map(c => `<script>\n${safeJs(c)}\n<\/script>`).join('\n');
+    return `<!doctype html>\n<html lang="en">\n<head>\n${head}\n</head>\n<body>\n${bodyHtml}\n${libTags}\n${jsTags}\n</body>\n</html>`;
+  }
+
   /* ------------------------------ compile ------------------------------ */
   function compile(source, opts = {}) {
     const files = opts.files || null, entryFile = opts.file || 'main.klang';
@@ -821,9 +995,28 @@ const KLang = (function () {
 
     function scanSource(srcText, fileName, stack) {
       const lines = normalize(srcText).split('\n'), exact = String(srcText).replace(/\r\n?/g, '\n').split('\n');
-      let js = null, page = null;
+      let js = null, page = null, screen = null;
       lines.forEach((raw, idx) => {
         const ln = idx + 1;
+        if (screen) {
+          if (screen.sub) {
+            const endRe = screen.sub.kind === 'js' ? /^\s*EndJS\s*\.\s*(\/\/.*)?$/i : /^\s*EndStyle\s*\.\s*(\/\/.*)?$/i;
+            if (!endRe.test(raw)) { screen.sub.code.push(exact[idx]); return; }
+            screen.items.push({ kind: screen.sub.kind, line: screen.sub.line, code: screen.sub.code.join('\n') });
+            screen.sub = null; return;
+          }
+          if (/^\s*EndScreen\s*\.\s*(\/\/.*)?$/i.test(raw)) {
+            try { flat.push({ text: '', page: compileScreen(screen, fileName, jsBlocks, libUrls), isScreen: true, line: screen.line, file: fileName }); }
+            catch (e) { errors.push({ line: e.line || screen.line, file: fileName, msg: e.message }); }
+            screen = null; return;
+          }
+          if (/^\s*JS\s*\.\s*(\/\/.*)?$/i.test(raw)) { screen.sub = { kind: 'js', line: ln, code: [] }; return; }
+          if (/^\s*Style\s*\.\s*(\/\/.*)?$/i.test(raw)) { screen.sub = { kind: 'style', line: ln, code: [] }; return; }
+          const r = scanLine(raw);
+          if (r.error) { errors.push({ line: ln, file: fileName, msg: r.error }); return; }
+          r.stmts.forEach(t => screen.items.push({ kind: 'cmd', line: ln, text: t }));
+          return;
+        }
         if (js) {
           if (!/^\s*EndJS\s*\.\s*(\/\/.*)?$/i.test(raw)) { js.code.push(raw); return; }
           const code = js.code.join('\n');
@@ -835,6 +1028,16 @@ const KLang = (function () {
           if (/^\s*EndPage\s*\.\s*(\/\/.*)?$/i.test(raw)) { flat.push({ text: '', page: page.code.join('\n'), line: page.line, file: fileName }); page = null; }
           else page.code.push(exact[idx]);
           return;
+        }
+        const scrM = raw.match(/^\s*Screen\s*(?:\((.*)\))?\s*\.\s*(\/\/.*)?$/i);
+        if (scrM) {
+          let title = 'K-Lang App';
+          if (scrM[1] && scrM[1].trim()) {
+            const tv = parseStr(scrM[1].trim());
+            if (tv === null) { errors.push({ line: ln, file: fileName, msg: 'Screen title must be text in "quotes".' }); return; }
+            title = tv;
+          }
+          screen = { line: ln, title, items: [], sub: null }; return;
         }
         if (/^\s*Page\s*\.\s*(\/\/.*)?$/i.test(raw)) { page = { line: ln, code: [] }; return; }
         if (/^\s*JS\s*\.\s*(\/\/.*)?$/i.test(raw)) { js = { line: ln, code: [] }; return; }
@@ -878,6 +1081,7 @@ const KLang = (function () {
           } else flat.push({ text: t, line: ln, file: fileName });
         });
       });
+      if (screen) errors.push({ line: screen.sub ? screen.sub.line : screen.line, file: fileName, msg: screen.sub ? `This ${screen.sub.kind === 'js' ? 'JS' : 'Style'} block inside Screen is never closed.` : 'This Screen is never closed. Add EndScreen. on its own line.' });
       if (page) errors.push({ line: page.line, file: fileName, msg: 'This Page is never closed. Add EndPage. on its own line.' });
       if (js) errors.push({ line: js.line, file: fileName, msg: 'This JS block is never closed. Add EndJS. on its own line.' });
     }
@@ -995,7 +1199,7 @@ const KLang = (function () {
       const body = [];
       while (i < flat.length) {
         const s = flat[i], low = s.text.toLowerCase();
-        if (s.page !== undefined) { body.push({ type:'page', line: s.line, file: s.file, html: s.page }); i++; continue; }
+        if (s.page !== undefined) { body.push({ type:'page', line: s.line, file: s.file, html: s.page, isScreen: Boolean(s.isScreen) }); i++; continue; }
         if (s.js !== undefined) { body.push({ type:'js', line: s.line, file: s.file, code: s.js }); i++; continue; }
         if (/^[a-z]+$/.test(low)) {
           if (low === 'firstly' || low === 'so' || low === 'now' || low === 'then') { i++; continue; }
@@ -1217,6 +1421,11 @@ const KLang = (function () {
           const id = literal(a[0], line, 'TextInput');
           if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new KError(line, 'A TextInput id can only use letters, numbers, _ and - (max 40).');
           return { type:'textinput', line, id, ph: a[1] ? parseExpr(a[1], line) : null };
+        }
+        case 'Choice': {
+          const id = literal(a[0], line, 'Choice');
+          if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new KError(line, 'A Choice id can only use letters, numbers, _ and - (max 40).');
+          return { type:'choice', line, id, opts: a.slice(1).map(x => parseExpr(x, line)) };
         }
         case 'Button': { const label = literal(a[0], line, 'Button'); buttons.add(label); return { type:'button', line, label }; }
         case 'Read': return { type:'read', line, id: parseExpr(a[0], line), into: a[1] ? ident(a[1], line, 'The second value of Read') : null };
@@ -1660,6 +1869,16 @@ const KLang = (function () {
           rt.inputs.add(n.id); if (rt.firstInput === null) rt.firstInput = n.id;
           host.ui.textInput(n.id, n.ph ? evalExpr(n.ph, rt, line) : ''); break;
         }
+        case 'choice': {
+          if (rt.inputs.has(n.id)) throw new KError(line, `There is already an input or Choice called "${n.id}".`);
+          rt.inputs.add(n.id); if (rt.firstInput === null) rt.firstInput = n.id;
+          const opts = n.opts.map(p => {
+            const raw = evalExpr(p, rt, line), sel = raw.endsWith('*'), body = sel ? raw.slice(0, -1) : raw, ci = body.indexOf(':');
+            return { value: ci >= 0 ? body.slice(0, ci) : body, label: ci >= 0 ? body.slice(ci + 1) : body, selected: sel };
+          });
+          if (host.ui.choice) host.ui.choice(n.id, opts);
+          break;
+        }
         case 'button': host.ui.button(n.label, () => { rt.chain = rt.chain.then(() => fire(n.label)); }); break;
         case 'read': {
           const id = evalExpr(n.id, rt, line), v = host.ui.read(id);
@@ -2000,7 +2219,7 @@ Print("Loaded: " + Saved).
 EndClick.` }
   ];
 
-  const KL = { version:'28.1', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
+  const KL = { version:'28.2', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
     run(source, host) { const c = compile(source); if (!c.ok) return { done: Promise.resolve(c), stop() {} }; return start(c.program, host); } };
   return KL;
 })();
@@ -2141,7 +2360,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   /* ---------- editor ---------- */
   const codeEl = $('code'), hlEl = $('hl'), gutterEl = $('gutter');
   const CMD = new Set((KLang.highlightNames || KLang.commandNames).map(s => s.toLowerCase()));
-  const CTL = new Set(['if','otherwise','endif','endclick','js','endjs','page','endpage','include','while','endwhile','repeat','endrepeat','orif','make','endmake','do','give','leave','stoploop','skip','for','endfor','try','iferror','endtry','mustbe','shared','private','class','extends','new','method','endmethod','tell','use','until','enduntil','check','when','endcheck']), CONN = new Set(['firstly','so','now','then']);
+  const CTL = new Set(['if','otherwise','endif','endclick','js','endjs','page','endpage','screen','endscreen','style','endstyle','endsection','include','while','endwhile','repeat','endrepeat','orif','make','endmake','do','give','leave','stoploop','skip','for','endfor','try','iferror','endtry','mustbe','shared','private','class','extends','new','method','endmethod','tell','use','until','enduntil','check','when','endcheck']), CONN = new Set(['firstly','so','now','then']);
   const CONST = new Set(['ask_result','load_result','read_result']);
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   let errLines = new Set();
@@ -2335,7 +2554,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     NestList:'Parent, Child', NestBook:'Parent, "k", Child', Pick:'Root, "path", Out',
     JoinText:'a, b, Out', AddNums:'a, b, Out', Include:'"file"', Fetch:'"https://", Out, "path"',
     Sprite:'"id", x, y, w, h, look', Touch:'X, Y, Down', Key:'"ArrowLeft", Out', Sound:'"coin"', Beep:'freq, ms',
-    TextInput:'"id", "placeholder"', Button:'"Label"', OnClick:'"Label"', Read:'"id", Out', SetText:'"id", val',
+    TextInput:'"id", "placeholder"', Choice:'"id", "val:Label", ...', Button:'"Label"', Screen:'"Title"', Style:'CSS', OnClick:'"Label"', Read:'"id", Out', SetText:'"id", val',
     Random:'low, high, Out', Library:'"https://cdn..."', Class:'Name(fields)', New:'Class obj(args)', Tell:'obj fn(args)'
   };
   const ALL_AC = [...new Set([...KLang.commandNames, ...KLang.controlWords])].sort();
@@ -2598,7 +2817,8 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
       erase: (x, y, w, h) => ctx.clearRect(x, y, w, h)
     },
     ui: {
-      textInput(id, ph) { const el = document.createElement('input'); el.type = 'text'; el.placeholder = ph || 'Type here...'; el.setAttribute('aria-label', id); el.autocomplete = 'off'; (overlay.contains(overlay._into) ? overlay._into : overlay).appendChild(el); inputs.set(id, el); },
+      textInput(id, ph) { const el = document.createElement('input'); el.type = 'text'; if (/^[A-Za-z_][\w-]*$/.test(id) && !document.getElementById(id)) el.id = id; el.placeholder = ph || 'Type here...'; el.setAttribute('aria-label', id); el.autocomplete = 'off'; (overlay.contains(overlay._into) ? overlay._into : overlay).appendChild(el); inputs.set(id, el); },
+      choice(id, opts) { const el = document.createElement('select'); if (/^[A-Za-z_][\w-]*$/.test(id) && !document.getElementById(id)) el.id = id; el.setAttribute('aria-label', id); (opts || []).forEach(o => { const op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.selected) op.selected = true; el.appendChild(op); }); (overlay.contains(overlay._into) ? overlay._into : overlay).appendChild(el); inputs.set(id, el); },
       button(label, fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); (overlay.contains(overlay._into) ? overlay._into : overlay).appendChild(b); },
       read: id => inputs.has(id) ? inputs.get(id).value : null,
       setText: (id, v) => { if (!inputs.has(id)) return false; inputs.get(id).value = v; return true; }
@@ -2636,7 +2856,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     const colour = c => { if (!CSS.supports('color', c)) throw new Error(c + ' is not a colour.'); return c; };
     const find = k => [...root.querySelectorAll('[data-k]')].find(e => e.dataset.k === k) || inputs.get(k) || [...root.querySelectorAll('button')].find(e => e.textContent === k);
     if (op === 'Inside') { root._into = id ? find(id) : null; if (id && !root._into) throw new Error('There is nothing called ' + id + '.'); return; }
-    const make = tag => { let e = find(id); if (!e) { e = document.createElement(tag); e.dataset.k = id; (root.contains(root._into) ? root._into : root).appendChild(e); } return e; };
+    const make = tag => { let e = find(id); if (!e) { e = document.createElement(tag); e.dataset.k = id; if (/^[A-Za-z_][\w-]*$/.test(id) && !document.getElementById(id)) e.id = id; (root.contains(root._into) ? root._into : root).appendChild(e); } return e; };
     if (op === 'Section' || op === 'Row' || op === 'Column') { const e = make('div'); e.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;flex-direction:' + (op === 'Row' ? 'row' : 'column'); return; }
     if (op === 'Title' || op === 'Label') { make(op === 'Title' ? 'h2' : 'p').textContent = a; return; }
     if (op === 'Picture') { if (!/^(https?:|data:image\/)/i.test(a)) throw new Error('Picture needs an https:// or data:image/ address.'); const e = make('img'); e.src = a; e.alt = id; e.style.maxWidth = '100%'; return; }
@@ -2972,7 +3192,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   $('btn-logout').onclick = () => { saveCode(); stopSession(); store.del('klang_session'); user = null; encKey = null; projCache = {}; closeMenu(); closeHome(); $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); $('auth-pass').value = ''; $('auth-user').focus(); };
 
   const REF = [
-    ['What is new in v28.1', 'Built-in Android APK Builder (Home → My Apps (APK) or Export → Export Android APK) with app name, version, icon, splash screen, persistent signing key & updates! Plus one-line If/OrIf/While/Until (like If Score>5 Then.), inline Make calls everywhere (including OrIf, While, Until, Circle, Give, New, Do!), and safer encrypted app/key storage.', 'Make Double(n).\nGive(n * 2).\nEndMake.\nScore=(5).\nIf Double(Score)=10 Then.\nPrint("Double is 10!").\nEndIf.'],
+    ['What is new in v28.2', 'Major HTML-to-K-Lang converter upgrade! Fixes null DOM / var(--color) / <canvas> / <select> / split JS. runtime crashes. Adds Choice("id", "val:Label", "val2:Label2*") dropdown menus and Screen("Title"). ... EndScreen. (with Style., Canvas, Section, Title, Label, Button, Choice, Class, Css, Library, FontLink & JS.) so complex 3D/WebGL apps like Sky Fleet convert cleanly into readable, playable K-Lang! Also resolves :root CSS variables, merges consecutive JS. fallback blocks, and skips empty wrapper clutter.', 'Choice("mode", "easy:Easy", "normal:Normal*", "hard:Hard").\nButton("Start").\nOnClick("Start").\nRead("mode", M).\nPrint("Mode: " & M).\nEndClick.'],
     ['Nested data & JSON', 'FromJSON(text, Out) turns JSON into a Book or List. ToJSON(Name, Out) turns a Book or List into JSON text. NestList(Parent, Child) and NestBook(Parent, "key", Child) store lists/books inside each other. Pick(Root, "path.1.name", Out) reads nested values (lists start at 1).', 'FromJSON("{\\"players\\":[{\\"name\\":\\"Ada\\"}]}", Data).\nPick(Data, "players.1.name", Who).\nPrint(Who).'],
     ['Multi-file projects & Safety', 'Add tabs with + File above the editor and pull them in with Include("name"). Version History and Export/Import Backup live in Home. Local profiles use PBKDF2 + AES-GCM when available. Imported JS./Library() code asks permission before running, and Page. runs in a sandboxed iframe with validated storage.', '// In helpers.klang:\nMake Greet(n).\nGive("Hi " & n).\nEndMake.\n// In main.klang:\nInclude("helpers").\nDo Greet("Sam") Into Msg.\nPrint(Msg).'],
     ['New drawing words', 'Turn(degrees) spins. Shift(x, y) moves the starting corner. Zoom(amount) makes things bigger. Fade(0 to 1) makes things see-through. Thickness(w) sets line width. Shadow(size, colour) adds a shadow; size 0 turns it off. Erase(x, y, width, height) rubs out an area. AlignText("center") lines up text. TextWidth(words, Name, size) measures text. ShowOnly(x, y, width, height) keeps drawing inside a box. Remember() keeps the current settings and GoBack() brings them back.', 'Remember().\nShift(100, 100).\nTurn(45).\nDraw(-25, -25, 50, 50).\nGoBack().'],
@@ -3156,7 +3376,8 @@ const host = {
   storage: safeStore,
   canvas: { el: canvas, ctx, ${methods} },
   ui: {
-    textInput(id, ph) { const el = document.createElement('input'); el.type = 'text'; el.placeholder = ph || 'Type here...'; el.setAttribute('aria-label', id); el.autocomplete = 'off'; (ui.contains(ui._into) ? ui._into : ui).appendChild(el); inputs.set(id, el); },
+    textInput(id, ph) { const el = document.createElement('input'); el.type = 'text'; if (/^[A-Za-z_][\w-]*$/.test(id) && !document.getElementById(id)) el.id = id; el.placeholder = ph || 'Type here...'; el.setAttribute('aria-label', id); el.autocomplete = 'off'; (ui.contains(ui._into) ? ui._into : ui).appendChild(el); inputs.set(id, el); },
+    choice(id, opts) { const el = document.createElement('select'); if (/^[A-Za-z_][\w-]*$/.test(id) && !document.getElementById(id)) el.id = id; el.setAttribute('aria-label', id); (opts || []).forEach(o => { const op = document.createElement('option'); op.value = o.value; op.textContent = o.label; if (o.selected) op.selected = true; el.appendChild(op); }); (ui.contains(ui._into) ? ui._into : ui).appendChild(el); inputs.set(id, el); },
     button(label, fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn; (ui.contains(ui._into) ? ui._into : ui).appendChild(b); },
     read: id => inputs.has(id) ? inputs.get(id).value : null,
     setText: (id, v) => { if (!inputs.has(id)) return false; inputs.get(id).value = v; return true; }
@@ -3215,7 +3436,7 @@ startApp();
   .card{padding:10px;border-radius:20px;background:var(--panel);border:1px solid var(--border);max-width:100%}
   canvas{display:block;max-width:100%;height:auto;border-radius:12px;background:#111;touch-action:none;box-shadow:0 10px 36px rgba(0,0,0,.55)}
   #ui{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
-  #ui input{width:100%;padding:13px 15px;font-size:16px;border-radius:14px;border:1px solid var(--border);background:var(--panel-solid);color:var(--text)}
+  #ui input,#ui select{width:100%;padding:13px 15px;font-size:16px;border-radius:14px;border:1px solid var(--border);background:var(--panel-solid);color:var(--text)}
   #ui button{padding:13px;font-size:15px;font-weight:700;border-radius:14px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer}
   #ui button:active,.ctrl:active{transform:scale(.98)}
   #con{width:100%;max-width:680px;border-radius:16px;background:var(--panel);border:1px solid var(--border);overflow:hidden}
@@ -3266,16 +3487,208 @@ startApp();
       return String(parsed);
     }
     if (!window.acorn) await loadLibrary('https://cdn.jsdelivr.net/npm/acorn@8.11.3/dist/acorn.js');
-    const libs = [], funcs = [], page = [], main = [], clicks = new Map(), notes = [], els = new Map(), alias = new Map(), lists = new Set(), books = new Set(), globals = new Set(), jsKept = [];
-    const taken = new Set([...KLang.controlWords, ...KLang.commandNames, 'repeat', 'js', 'and', 'or', 'not', 'math', 'me', 'answer'].map(w => w.toLowerCase()));
-    const nm = n => { const clean = String(n || 'val').replace(/\$/g, 'S'); return taken.has(clean.toLowerCase()) ? clean + 'Var' : clean; };
-    const q = t => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
-    let temps = 0, auto = 0, canvasCtxName = null;
-    const tmp = () => 'temp' + (++temps);
-    const note = t => { const s = String(t).replace(/\s+/g, ' ').slice(0, 90); if (!notes.includes(s) && notes.length < 30) notes.push(s); };
+    const q = t => '"' + String(t ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n') + '"';
     const isAllowedCdn = u => /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)\//i.test(u);
+    const isFontUrl = u => /^https:\/\/fonts\.googleapis\.com\//i.test(u);
+    const notes = [];
+    const note = t => { const s = String(t).replace(/\s+/g, ' ').slice(0, 110); if (!notes.includes(s) && notes.length < 30) notes.push(s); };
 
-    /* ---------- 1. Page UI & CSS styles ---------- */
+    const scripts = [...doc.querySelectorAll('script')];
+    const inlineScripts = scripts.filter(sc => !sc.getAttribute('src') && (!sc.type || /javascript|module/i.test(sc.type)));
+    const allJsText = inlineScripts.map(sc => sc.textContent || '').join('\n');
+    const canvasEls = doc.body ? [...doc.body.querySelectorAll('canvas')] : [];
+    const hasHeavyWebgl = /\b(THREE\.|WebGLRenderer|ShaderMaterial|getContext\s*\(\s*['"]webgl)/i.test(allJsText);
+    const hasComplexDom = (canvasEls.length > 1) || (hasHeavyWebgl && allJsText.length > 1500)
+      || (/\brequestAnimationFrame\b/.test(allJsText) && allJsText.length > 4000)
+      || (doc.querySelectorAll('style').length > 0 && /position\s*:\s*fixed|@media\b/i.test([...doc.querySelectorAll('style')].map(s => s.textContent).join('\n')) && /\b(getElementById|querySelector)\b/.test(allJsText));
+
+    /* ---------- CSS helpers: :root var resolver & pretty-printer ---------- */
+    const cssVars = Object.create(null);
+    const rawCssChunks = [...doc.querySelectorAll('style')].map(st => st.textContent || '');
+    for (const css of rawCssChunks) {
+      for (const m of css.matchAll(/(?::root|html|body)\s*\{([^}]*)\}/gi)) {
+        for (const dm of m[1].matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;]+)/g)) {
+          cssVars[dm[1]] = dm[2].trim();
+        }
+      }
+    }
+    const resolveVars = (val, depth = 0) => {
+      if (!val || depth > 8 || !val.includes('var(')) return val;
+      return val.replace(/var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([^)]+))?\)/g, (_, name, fb) => {
+        if (name in cssVars) return resolveVars(cssVars[name], depth + 1);
+        return fb ? resolveVars(fb.trim(), depth + 1) : '';
+      });
+    };
+    const isUsableCssVal = v => {
+      if (!v) return false;
+      const t = v.trim();
+      if (!t || /^(initial|inherit|unset|revert|none|auto|currentcolor|transparent)$/i.test(t)) return false;
+      if (/var\(|calc\(|env\(|url\s*\(/i.test(t)) return false;
+      return true;
+    };
+    const formatCss = css => {
+      let s = String(css || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\r\n?/g, '\n').trim();
+      if (!s) return '';
+      // If already cleanly multi-line (average line < 100 chars), keep tidy
+      const existing = s.split('\n');
+      if (existing.length > 6 && existing.every(l => l.length < 140)) return existing.map(l => l.trimEnd()).join('\n');
+      let out = '', indent = 0, inStr = '', i = 0;
+      const pad = () => '  '.repeat(indent);
+      while (i < s.length) {
+        const ch = s[i];
+        if (inStr) { out += ch; if (ch === '\\') out += s[++i] || ''; else if (ch === inStr) inStr = ''; i++; continue; }
+        if (ch === '"' || ch === "'") { inStr = ch; out += ch; i++; continue; }
+        if (ch === '{') { out = out.replace(/[ \t]+$/, '') + ' {\n'; indent++; out += pad(); i++; while (s[i] && /\s/.test(s[i])) i++; continue; }
+        if (ch === '}') { indent = Math.max(0, indent - 1); out = out.replace(/[ \t\n]+$/, '') + '\n' + pad() + '}\n' + (indent === 0 ? '' : pad()); i++; while (s[i] && /\s/.test(s[i])) i++; continue; }
+        if (ch === ';') { out = out.replace(/[ \t]+$/, '') + ';\n' + pad(); i++; while (s[i] && /\s/.test(s[i])) i++; continue; }
+        out += ch; i++;
+      }
+      return out.split('\n').map(l => l.trimEnd()).filter((l, idx, arr) => l || (idx > 0 && arr[idx - 1])).join('\n').trim();
+    };
+
+    /* ---------- Mode A: Readable, runnable Screen. app (for WebGL / multi-canvas / full-screen DOM apps) ---------- */
+    if (hasComplexDom) {
+      const libs = [], fontLinks = [], screenLines = [], seenIds = new Set();
+      let autoId = 0;
+      const SCREEN_ALLOWED_TAGS = new Set(['span','i','b','em','strong','small','code','pre','ul','ol','li','table','thead','tbody','tr','th','td','form','label','header','footer','nav','main','article','aside','section','br','hr','svg']);
+      const SCREEN_ATTR_BLOCK = /^(on[a-z]+|srcdoc|formaction|xmlns:xlink|id|class|style|width|height|type|placeholder|value|href|src|alt|target|rel)$/i;
+      const pickId = (el, prefix) => {
+        if (el.id && !seenIds.has(el.id)) { seenIds.add(el.id); return el.id; }
+        let n = ++autoId;
+        while (seenIds.has(prefix + n)) n++;
+        const gen = prefix + n; seenIds.add(gen); return gen;
+      };
+      const emitProps = (el, id, ind) => {
+        const sp = '  '.repeat(ind);
+        const cls = (el.getAttribute('class') || '').trim();
+        if (cls) screenLines.push(`${sp}Class(${q(id)}, ${q(cls)}).`);
+        const st = (el.getAttribute('style') || '').trim();
+        if (st) screenLines.push(`${sp}Css(${q(id)}, ${q(st)}).`);
+        for (const at of el.attributes) {
+          if (SCREEN_ATTR_BLOCK.test(at.name) || /^on/i.test(at.name)) continue;
+          screenLines.push(`${sp}Attr(${q(id)}, ${q(at.name)}, ${q(at.value)}).`);
+        }
+      };
+      const walkScreen = (parent, ind) => {
+        const sp = '  '.repeat(ind);
+        for (const c of parent.children) {
+          const tag = c.tagName.toLowerCase();
+          if (['script','style','template','noscript','meta','link','title'].includes(tag)) continue;
+          const text = c.textContent.replace(/\s+/g, ' ').trim();
+          const hasProps = Boolean(c.id || c.getAttribute('class') || c.getAttribute('style'));
+          if (tag === 'canvas') {
+            const id = pickId(c, 'canvas');
+            const w = c.getAttribute('width'), h = c.getAttribute('height');
+            screenLines.push(w && h ? `${sp}Canvas(${q(id)}, ${parseInt(w, 10) || 400}, ${parseInt(h, 10) || 200}).` : `${sp}Canvas(${q(id)}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'select') {
+            const id = pickId(c, 'choice');
+            const opts = [...c.querySelectorAll('option')].map(o => {
+              const v = o.getAttribute('value') ?? o.textContent.trim();
+              const lbl = o.textContent.trim();
+              return q((v !== lbl ? `${v}:${lbl}` : lbl) + (o.hasAttribute('selected') ? '*' : ''));
+            });
+            screenLines.push(`${sp}Choice(${[q(id), ...opts].join(', ')}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'button') {
+            const id = pickId(c, 'btn');
+            screenLines.push(`${sp}Button(${q(id)}, ${q(text)}).`);
+            emitProps(c, id, ind);
+          } else if (/^h[1-6]$/.test(tag)) {
+            const id = pickId(c, tag), lvl = parseInt(tag[1], 10);
+            screenLines.push(`${sp}Title(${q(id)}, ${q(text)}${lvl !== 2 ? ', ' + lvl : ''}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'p') {
+            const id = pickId(c, 'text');
+            screenLines.push(`${sp}Label(${q(id)}, ${q(text)}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'input') {
+            const id = pickId(c, 'input');
+            const ph = c.getAttribute('placeholder') || '', val = c.getAttribute('value') || '';
+            screenLines.push(`${sp}TextInput(${q(id)}${ph || val ? ', ' + q(ph) : ''}${val ? ', ' + q(val) : ''}).`);
+            if (c.type && c.type.toLowerCase() !== 'text') screenLines.push(`${sp}Attr(${q(id)}, "type", ${q(c.type)}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'textarea') {
+            const id = pickId(c, 'area');
+            screenLines.push(`${sp}TextArea(${q(id)}, ${q(c.getAttribute('placeholder') || '')}${text ? ', ' + q(text) : ''}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'img' && /^(https?:|data:image\/)/i.test(c.getAttribute('src') || '')) {
+            const id = pickId(c, 'img');
+            screenLines.push(`${sp}Picture(${q(id)}, ${q(c.getAttribute('src'))}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'a' && /^https?:/i.test(c.getAttribute('href') || '')) {
+            const id = pickId(c, 'link');
+            screenLines.push(`${sp}Link(${q(id)}, ${q(text)}, ${q(c.getAttribute('href'))}).`);
+            emitProps(c, id, ind);
+          } else if (tag === 'div' || c.children.length) {
+            const id = hasProps || c.children.length ? pickId(c, 'box') : '';
+            const cls = (c.getAttribute('class') || '').trim();
+            screenLines.push(`${sp}Section(${id ? q(id) : ''}${cls ? ', ' + q(cls) : ''}).`);
+            if (id) {
+              const st = (c.getAttribute('style') || '').trim();
+              if (st) screenLines.push(`${sp}  Css(${q(id)}, ${q(st)}).`);
+              for (const at of c.attributes) {
+                if (SCREEN_ATTR_BLOCK.test(at.name) || /^on/i.test(at.name)) continue;
+                screenLines.push(`${sp}  Attr(${q(id)}, ${q(at.name)}, ${q(at.value)}).`);
+              }
+            }
+            if (c.children.length) walkScreen(c, ind + 1);
+            else if (text) screenLines.push(`${sp}  Item("span", "", ${q(text)}).`);
+            screenLines.push(`${sp}EndSection.`);
+          } else if (SCREEN_ALLOWED_TAGS.has(tag)) {
+            const id = hasProps ? pickId(c, tag) : '';
+            screenLines.push(`${sp}Item(${q(tag)}${id || text ? ', ' + q(id) : ''}${text ? ', ' + q(text) : ''}).`);
+            if (id) emitProps(c, id, ind);
+          }
+        }
+      };
+
+      doc.querySelectorAll('link[rel="stylesheet"]').forEach(lk => {
+        const href = lk.getAttribute('href') || '';
+        if (isFontUrl(href)) fontLinks.push(`  FontLink(${q(href)}).`);
+        else if (href) note(`External stylesheet skipped: ${href}`);
+      });
+      for (const sc of scripts) {
+        const ext = sc.getAttribute('src');
+        if (ext) {
+          if (isAllowedCdn(ext)) libs.push(`  Library(${q(ext)}).`);
+          else note(`External script skipped (not on allowed CDN): ${ext}`);
+        }
+      }
+      if (doc.body) walkScreen(doc.body, 1);
+      const cssBlocks = rawCssChunks.map(formatCss).filter(Boolean).map(c => ['  Style.', c, '  EndStyle.'].join('\n'));
+      const jsBlocksOut = inlineScripts.map(sc => sc.textContent.trim()).filter(Boolean).map(c => ['  // App / Game script (kept runnable as JS.):', '  JS.', c, '  EndJS.'].join('\n'));
+      const title = (doc.title || 'K-Lang App').trim();
+      const selectCount = doc.body ? doc.body.querySelectorAll('select').length : 0;
+      const btnCount = doc.body ? doc.body.querySelectorAll('button').length : 0;
+      const header = [
+        `// Converted to K-Lang Screen app!`,
+        `// Preserved: ${canvasEls.length} canvas(es), ${selectCount} dropdown(s), ${btnCount} button(s), and full CSS styles.`,
+        `// Press ▶ Run to play full-screen (tap "✕ Close page" to return to the editor).`,
+        ...notes.map(t => '// Note: ' + t),
+        ''
+      ];
+      return [
+        ...header,
+        `Screen(${q(title)}).`,
+        ...libs,
+        ...fontLinks,
+        ...(cssBlocks.length ? ['', ...cssBlocks] : []),
+        '',
+        ...screenLines,
+        ...(jsBlocksOut.length ? ['', ...jsBlocksOut] : []),
+        'EndScreen.'
+      ].join('\n');
+    }
+
+    /* ---------- Mode B: Classic pure K-Lang conversion (forms, tools, Canvas 2D) ---------- */
+    const libs = [], funcs = [], page = [], main = [], clicks = new Map(), els = new Map(), alias = new Map(), lists = new Set(), books = new Set(), globals = new Set(), jsKept = [];
+    const taken = new Set([...KLang.controlWords, ...KLang.commandNames, 'repeat', 'js', 'and', 'or', 'not', 'math', 'me', 'answer', 'screen', 'endscreen', 'style', 'endstyle', 'endsection'].map(w => w.toLowerCase()));
+    const nm = n => { const clean = String(n || 'val').replace(/\$/g, 'S'); return taken.has(clean.toLowerCase()) ? clean + 'Var' : clean; };
+    let temps = 0, auto = 0, canvasCtxName = null, hasSetup = false;
+    const tmp = () => 'temp' + (++temps);
+
+    /* ---------- 1. Page UI & CSS styles (with :root var resolution) ---------- */
     const rules = [];
     doc.querySelectorAll('style').forEach(st => {
       try {
@@ -3286,23 +3699,49 @@ startApp();
       } catch (err) { note('Some complex CSS rules were skipped'); }
     });
     const safeMatch = (el, sel) => { try { return el.matches(sel); } catch (e) { return false; } };
-    const look = (el, key) => {
+    const collectStyle = el => {
       const s = {};
-      for (const d of [...rules.filter(r => safeMatch(el, r.selectorText)).map(r => r.style), el.style]) for (const p of d) s[p] = d.getPropertyValue(p);
+      const applyRaw = raw => {
+        if (!raw) return;
+        for (const m of raw.matchAll(/([a-z-]+)\s*:\s*([^;]+)/gi)) {
+          const prop = m[1].toLowerCase(), val = resolveVars(m[2].trim());
+          if (val) s[prop] = val;
+        }
+      };
+      for (const r of rules.filter(r => safeMatch(el, r.selectorText))) {
+        for (const p of r.style) { const v = resolveVars(r.style.getPropertyValue(p)); if (v) s[p] = v; }
+        const body = r.cssText.match(/\{([\s\S]*)\}/);
+        if (body) applyRaw(body[1]);
+      }
+      for (const p of el.style) { const v = resolveVars(el.style.getPropertyValue(p)); if (v) s[p] = v; }
+      applyRaw(el.getAttribute('style') || '');
+      return s;
+    };
+    const look = (el, key) => {
+      const s = collectStyle(el);
       const px = v => parseFloat(v), k = q(key), add = (c, ...a) => page.push(`${c}(${[k, ...a].join(', ')}).`);
-      const has = p => s[p] && s[p] !== 'initial' && s[p] !== 'none';
-      if (has('color')) add('Paint', q(s['color']));
-      if (has('background-color')) add('Background', q(s['background-color']));
-      if (has('background-image') && !/url\s*\(/i.test(s['background-image'])) add('Background', q(s['background-image']));
-      if (has('font-family')) add('Font', q(s['font-family'].replace(/"/g, "'")));
-      if (has('font-size') && /px$/.test(s['font-size'])) add('FontSize', px(s['font-size']));
-      if (has('font-weight') && (s['font-weight'] === 'bold' || +s['font-weight'] >= 600)) add('Bold');
-      if (has('padding-top') && Number.isFinite(px(s['padding-top'])) && px(s['padding-top']) > 0) add('Space', px(s['padding-top']));
-      if (has('border-top-left-radius') && Number.isFinite(px(s['border-top-left-radius'])) && px(s['border-top-left-radius']) > 0) add('Rounded', px(s['border-top-left-radius']));
-      if (has('border-top-width') && Number.isFinite(px(s['border-top-width'])) && px(s['border-top-width']) > 0 && s['border-top-style'] && s['border-top-style'] !== 'none') add('Border', px(s['border-top-width']), q(s['border-top-color'] || 'black'));
+      const colorOk = v => isUsableCssVal(v) && CSS.supports('color', v.trim());
+      const bgOk = v => isUsableCssVal(v) && CSS.supports('background', v.trim());
+      if (colorOk(s['color'])) add('Paint', q(s['color'].trim()));
+      if (bgOk(s['background-color'])) add('Background', q(s['background-color'].trim()));
+      else if (bgOk(s['background-image'])) add('Background', q(s['background-image'].trim()));
+      else if (bgOk(s['background'])) add('Background', q(s['background'].trim()));
+      if (isUsableCssVal(s['font-family'])) add('Font', q(s['font-family'].replace(/"/g, "'").trim()));
+      if (s['font-size'] && /px$/i.test(s['font-size'].trim())) add('FontSize', px(s['font-size']));
+      if (s['font-weight'] && (s['font-weight'] === 'bold' || +s['font-weight'] >= 600)) add('Bold');
+      const padV = s['padding-top'] || (s['padding'] ? s['padding'].trim().split(/\s+/)[0] : '');
+      if (padV && /px$/i.test(padV) && Number.isFinite(px(padV)) && px(padV) > 0) add('Space', px(padV));
+      const radV = s['border-top-left-radius'] || (s['border-radius'] ? s['border-radius'].trim().split(/\s+/)[0] : '');
+      if (radV && /px$/i.test(radV) && Number.isFinite(px(radV)) && px(radV) > 0) add('Rounded', px(radV));
+      if (s['border-top-width'] && /px$/i.test(s['border-top-width']) && px(s['border-top-width']) > 0 && s['border-top-style'] && s['border-top-style'] !== 'none' && colorOk(s['border-top-color'])) {
+        add('Border', px(s['border-top-width']), q(s['border-top-color'].trim()));
+      } else if (s['border']) {
+        const bm = s['border'].match(/(\d+(?:\.\d+)?)px\s+solid\s+(.+)/i);
+        if (bm && colorOk(bm[2])) add('Border', parseFloat(bm[1]), q(bm[2].trim()));
+      }
       if (s['text-align'] === 'center') add('Center');
       if (s['display'] === 'none') add('Hide');
-      if (s.width && s.height && /px$/.test(s.width) && /px$/.test(s.height)) add('BoxSize', px(s.width), px(s.height));
+      if (s.width && s.height && /px$/i.test(s.width.trim()) && /px$/i.test(s.height.trim())) add('BoxSize', px(s.width), px(s.height));
       return s;
     };
     const walk = (el, parent) => {
@@ -3319,29 +3758,46 @@ startApp();
         } else {
           els.set(id, { el: c, key: id, head: /^h[1-6]$/.test(tag) });
           if (tag === 'canvas') {
-            const cw = parseInt(c.getAttribute('width') || '400', 10) || 400;
-            const ch = parseInt(c.getAttribute('height') || '200', 10) || 200;
-            page.push(`Setup(${Math.min(Math.max(cw, 1), 4000)}, ${Math.min(Math.max(ch, 1), 4000)}).`);
+            if (!hasSetup) {
+              const cw = parseInt(c.getAttribute('width') || '400', 10) || 400;
+              const ch = parseInt(c.getAttribute('height') || '200', 10) || 200;
+              page.push(`Setup(${Math.min(Math.max(cw, 1), 4000)}, ${Math.min(Math.max(ch, 1), 4000)}).`);
+              hasSetup = true;
+            } else {
+              note('Extra <canvas> skipped (use Screen. for multi-canvas apps)');
+            }
             continue;
           }
-          if (tag === 'input' || tag === 'textarea') { page.push(`TextInput(${q(id)}, ${q(c.placeholder || '')}).`); if (c.getAttribute('value')) page.push(`SetText(${q(id)}, ${q(c.value)}).`); }
-          else if (tag === 'img' && /^(https?:|data:image\/)/i.test(c.getAttribute('src') || '')) page.push(`Picture(${q(id)}, ${q(c.getAttribute('src'))}).`);
+          if (tag === 'select') {
+            const opts = [...c.querySelectorAll('option')].map(o => {
+              const v = o.getAttribute('value') ?? o.textContent.trim(), lbl = o.textContent.trim();
+              return q((v !== lbl ? `${v}:${lbl}` : lbl) + (o.hasAttribute('selected') ? '*' : ''));
+            });
+            page.push(`Choice(${[q(id), ...opts].join(', ')}).`);
+          } else if (tag === 'input' || tag === 'textarea') {
+            page.push(`TextInput(${q(id)}, ${q(c.placeholder || '')}).`);
+            if (c.getAttribute('value')) page.push(`SetText(${q(id)}, ${q(c.value)}).`);
+          } else if (tag === 'img' && /^(https?:|data:image\/)/i.test(c.getAttribute('src') || '')) page.push(`Picture(${q(id)}, ${q(c.getAttribute('src'))}).`);
           else if (tag === 'a' && /^https?:/i.test(c.href)) page.push(`Link(${q(id)}, ${q(text)}, ${q(c.href)}).`);
           else if (/^h[1-6]$/.test(tag)) page.push(`Title(${q(id)}, ${q(text)}).`);
-          else if ((!c.children.length && !['div', 'section', 'ul', 'ol', 'main', 'form', 'table', 'svg', 'video', 'audio', 'select', 'iframe'].includes(tag)) || (!c.children.length && text)) page.push(`Label(${q(id)}, ${q(text)}).`);
-          else if (['table', 'svg', 'video', 'audio', 'select', 'iframe'].includes(tag)) { note(`<${tag}> element needs manual layout`); continue; }
+          else if ((!c.children.length && !['div', 'section', 'ul', 'ol', 'main', 'form', 'table', 'svg', 'video', 'audio', 'iframe'].includes(tag)) || (!c.children.length && text)) page.push(`Label(${q(id)}, ${q(text)}).`);
+          else if (['table', 'svg', 'video', 'audio', 'iframe'].includes(tag)) { note(`<${tag}> element needs manual layout`); continue; }
           else box = true;
         }
         if (box) {
-          const at = page.length; page.push(''); const s = look(c, id);
-          page[at] = `${s.display === 'flex' && s['flex-direction'] !== 'column' ? 'Row' : 'Section'}(${q(id)}).`;
-          page.push(`Inside(${q(id)}).`); walk(c, id); page.push(`Inside(${q(parent)}).`);
+          const mark = page.length; page.push(''); const s = look(c, id);
+          const hasStyled = page.length > mark + 1;
+          if (!c.children.length && !hasStyled && !c.id) { page.length = mark; els.delete(id); continue; }
+          page[mark] = `${s.display === 'flex' && s['flex-direction'] !== 'column' ? 'Row' : 'Section'}(${q(id)}).`;
+          if (c.children.length) {
+            page.push(`Inside(${q(id)}).`); walk(c, id); page.push(`Inside(${q(parent)}).`);
+          }
         } else look(c, els.get(id).key);
       }
     };
     if (doc.body) { look(doc.body, 'page'); walk(doc.body, ''); }
 
-    /* ---------- 2. Smart JavaScript → K-Lang translator ---------- */
+    /* ---------- 2. Smart JavaScript -> K-Lang translator ---------- */
     let src = '';
     const bad = n => { throw new Error(src.slice(n.start, n.end)); };
     const collectRefs = node => {
@@ -3390,6 +3846,10 @@ startApp();
         return t;
       }
       if (n.type === 'MemberExpression') {
+        if (!n.computed && n.object?.name === 'Math') {
+          if (n.property?.name === 'PI') return '3.141592653589793';
+          if (n.property?.name === 'E') return '2.718281828459045';
+        }
         const id = elemId(n.object), p = n.property?.name, t = tmp();
         if (id && p === 'value') { out.push(`Read(${q(id)}, ${t}).`); return t; }
         if (p === 'length') { out.push(lists.has(n.object.name) ? `Size(${nm(n.object.name)}, ${t}).` : `Length(${val(n.object, out)}, ${t}).`); return t; }
@@ -3404,19 +3864,25 @@ startApp();
           out.push(`Random(0, ${val({ type: 'BinaryExpression', operator: '-', left: r.right, right: { type: 'Literal', value: 1 } }, out)}, ${t}).`); return t;
         }
         if (full === 'Math.random') { out.push(`RandomDecimal(0, 1, ${t}).`); return t; }
-        const one = { 'Math.floor': 'RoundDown', 'Math.ceil': 'RoundUp', 'Math.round': 'Round', 'Math.abs': 'Positive', 'Math.sqrt': 'Root', 'Math.sin': 'Sin', 'Math.cos': 'Cos', 'Math.tan': 'Tan', Number: 'ToNumber', parseInt: 'ToNumber', parseFloat: 'ToNumber', String: 'ToText' }[full];
+        if (full === 'Date.now') { out.push(`TimeNow(${t}).`); return t; }
+        if (full === 'isNaN') { out.push(`IsNumber(${val(r, out)}, ${t}).`); out.push(`If.`, `${t}=("yes").`, `Then.`, `${t}=("no").`, `Otherwise.`, `${t}=("yes").`, `EndIf.`); return t; }
+        const one = { 'Math.floor': 'RoundDown', 'Math.ceil': 'RoundUp', 'Math.round': 'Round', 'Math.abs': 'Positive', 'Math.sqrt': 'Root', 'Math.sin': 'Sin', 'Math.cos': 'Cos', 'Math.tan': 'Tan', Number: 'ToNumber', parseInt: 'ToNumber', parseFloat: 'ToNumber', String: 'ToText', Boolean: 'ToYesNo' }[full];
         if (one) { out.push(`${one}(${val(r, out)}, ${t}).`); return t; }
         const two = { 'Math.min': 'Smaller', 'Math.max': 'Bigger', 'Math.pow': 'Power' }[full];
         if (two && a.length >= 2) { out.push(`${two}(${val(a[0], out)}, ${val(a[1], out)}, ${t}).`); return t; }
         if (full === 'localStorage.getItem') { out.push(`LoadData(${val(r, out)}, ${t}).`); return t; }
         if (full === 'JSON.parse') { out.push(`FromJSON(${val(r, out)}, ${t}).`); return t; }
-        if (full === 'JSON.stringify') { out.push(`ToJSON(${nm(r.name)}, ${t}).`); return t; }
+        if (full === 'JSON.stringify') {
+          if (r?.type === 'Identifier' && (lists.has(r.name) || books.has(r.name))) { out.push(`ToJSON(${nm(r.name)}, ${t}).`); return t; }
+          bad(n);
+        }
         if (full === 'prompt') { out.push(`Ask(${r ? val(r, out) : q('')}, ${t}).`); return t; }
         if (c.type === 'MemberExpression' && c.property?.name) {
           const m = c.property.name, obj = c.object;
           if (m === 'toUpperCase' && !a.length) { out.push(`Upper(${val(obj, out)}, ${t}).`); return t; }
           if (m === 'toLowerCase' && !a.length) { out.push(`Lower(${val(obj, out)}, ${t}).`); return t; }
           if (m === 'trim' && !a.length) { out.push(`Tidy(${val(obj, out)}, ${t}).`); return t; }
+          if (m === 'toFixed' && a.length === 1) { out.push(`RoundTo(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
           if (m === 'includes' && a.length === 1) { out.push(lists.has(obj.name) ? `Has(${nm(obj.name)}, ${val(a[0], out)}, ${t}).` : `Includes(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
           if (m === 'startsWith' && a.length === 1) { out.push(`StartsWith(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
           if (m === 'endsWith' && a.length === 1) { out.push(`EndsWith(${val(obj, out)}, ${val(a[0], out)}, ${t}).`); return t; }
@@ -3438,6 +3904,7 @@ startApp();
       const op = { '==': '=', '===': '=', '!=': '!=', '!==': '!=', '<': '<', '>': '>', '<=': '<=', '>=': '>=' }[n.operator];
       return op ? `${val(n.left, out)}${op}(${val(n.right, out)})` : `${val(n, out)}=("yes")`;
     }
+    let fellBackToJs = false;
     const block = (n, inFn) => (n.type === 'BlockStatement' ? n.body : [n]).flatMap(s => stmt(s, inFn));
     const emitFunc = (name, params, bodyNode) => {
       const fnBody = block(bodyNode, true);
@@ -3445,7 +3912,6 @@ startApp();
       const walkVars = x => { if (x && typeof x.type === 'string') { if (x.type === 'VariableDeclarator' && x.id?.name) own.add(x.id.name); Object.values(x).forEach(v => [].concat(v).forEach(walkVars)); } };
       walkVars(bodyNode);
       const refs = collectRefs(bodyNode);
-      // Only emit Shared for globals that this function actually uses!
       const shared = [...globals].filter(g => refs.has(g) && !own.has(g) && !alias.has(g) && !lists.has(g) && !books.has(g)).map(g => `Shared ${nm(g)}.`);
       funcs.push(`Make ${nm(name)}(${params.map(p => nm(p.name)).join(', ')}).`, ...shared, ...fnBody, 'EndMake.');
     };
@@ -3464,8 +3930,11 @@ startApp();
         const v = val(value, out); out.push(`${nm(target.name)}=(${v}).`); return;
       }
       const p = target.property?.name, o = target.object;
-      if (canvasCtxName && o?.name === canvasCtxName && p === 'fillStyle') { out.push(`Color(${val(value, out)}).`); return; }
-      if (canvasCtxName && o?.name === canvasCtxName && p === 'strokeStyle') { out.push(`Color(${val(value, out)}).`); return; }
+      if (canvasCtxName && o?.name === canvasCtxName) {
+        if (p === 'fillStyle' || p === 'strokeStyle') { out.push(`Color(${val(value, out)}).`); return; }
+        if (p === 'globalAlpha') { out.push(`Fade(${val(value, out)}).`); return; }
+        if (p === 'lineWidth') { out.push(`Thickness(${val(value, out)}).`); return; }
+      }
       if (o?.type === 'Identifier' && books.has(o.name) && p) { out.push(`Put(${nm(o.name)}, ${q(p)}, ${val(value, out)}).`); return; }
       if (p === 'onclick' && elemId(o)) return click(elemId(o), value);
       const id = elemId(o);
@@ -3478,10 +3947,25 @@ startApp();
     const keepAsJs = n => {
       const code = src.slice(n.start, n.end).trim();
       if (!code) return [];
-      try { new (async () => {}).constructor('vars', 'print', code); }
+      try { new (async () => {}).constructor('ctx', 'canvas', 'vars', 'print', code); }
       catch (e) { note('Skipped incompatible statement: ' + code.slice(0, 60)); return ['// Could not convert: ' + code.replace(/\s+/g, ' ').slice(0, 90)]; }
+      fellBackToJs = true;
       jsKept.push(code);
-      return ['// Advanced JS kept runnable as-is:', 'JS.', code, 'EndJS.'];
+      return ['__KL_JS__:' + code];
+    };
+    const mergeJsLines = lines => {
+      const out = []; let buf = [];
+      const flush = () => {
+        if (!buf.length) return;
+        out.push('// Advanced JS kept runnable as one block:', 'JS.', buf.join('\n'), 'EndJS.');
+        buf = [];
+      };
+      for (const l of lines) {
+        if (l.startsWith('__KL_JS__:')) buf.push(l.slice(10));
+        else { flush(); out.push(l); }
+      }
+      flush();
+      return out;
     };
     function stmt(n, inFn) {
       const out = [];
@@ -3507,8 +3991,15 @@ startApp();
             const a = e.arguments, m = c.property?.name, o = c.object;
             if (canvasCtxName && o?.name === canvasCtxName) {
               if (m === 'fillRect' && a.length === 4) { out.push(`Draw(${a.map(x => val(x, out)).join(', ')}).`); return out; }
+              if (m === 'strokeRect' && a.length === 4) { out.push(`Box(${a.map(x => val(x, out)).join(', ')}).`); return out; }
               if (m === 'clearRect' && a.length === 4) { out.push(`Erase(${a.map(x => val(x, out)).join(', ')}).`); return out; }
               if (m === 'fillText' && a.length >= 3) { out.push(`Text(${val(a[0], out)}, ${val(a[1], out)}, ${val(a[2], out)}).`); return out; }
+              if (m === 'save' && !a.length) { out.push('Remember().'); return out; }
+              if (m === 'restore' && !a.length) { out.push('GoBack().'); return out; }
+              if (m === 'translate' && a.length === 2) { out.push(`Shift(${val(a[0], out)}, ${val(a[1], out)}).`); return out; }
+              if (m === 'rotate' && a.length === 1) { out.push(`Turn(${val(a[0], out)} * 57.2957795).`); return out; }
+              if (m === 'scale' && a.length >= 1) { out.push(`Zoom(${a.map(x => val(x, out)).join(', ')}).`); return out; }
+              if (m === 'beginPath' || m === 'fill' || m === 'stroke') bad(e);
               bad(e);
             }
             if (o?.name === 'console' || c.name === 'alert') out.push(`Print(${a.map(x => val(x, out)).join(' & " " & ')}).`);
@@ -3548,7 +4039,7 @@ startApp();
         else if (n.type !== 'EmptyStatement') bad(n);
       } catch (e) {
         if (!inFn) return keepAsJs(n);
-        note('Part of a function kept simple: ' + e.message.slice(0, 60));
+        note('Part of a function kept runnable in JS.');
         return keepAsJs(n);
       }
       return out;
@@ -3556,7 +4047,6 @@ startApp();
 
     /* ---------- 3. Process scripts ---------- */
     const inline = [...els].filter(([, e]) => e.el.getAttribute('onclick'));
-    const scripts = [...doc.querySelectorAll('script')];
     for (const sc of scripts) {
       const ext = sc.getAttribute('src');
       if (ext) {
@@ -3565,19 +4055,32 @@ startApp();
         continue;
       }
       src = sc.textContent; if (sc.type && !/javascript|module/i.test(sc.type)) continue;
-      // Heavy WebGL/shader scripts: keep cleanly inside ONE readable JS. block instead of fragmenting
-      if (/\b(THREE\.|WebGLRenderer|ShaderMaterial|requestAnimationFrame)\b/.test(src) && src.length > 4000) {
-        note('Complex 3D/WebGL script kept inside one runnable JS. block so it still works');
-        jsKept.push(src);
-        main.push('// 3D / WebGL game engine (kept runnable as one JS. block):', 'JS.', src.trim(), 'EndJS.');
-        continue;
-      }
+      // Trial-convert first; if partial JS fallback references earlier converted aliases/vars, keep the whole script coherent in ONE JS. block!
+      const snapFuncs = funcs.length, snapMain = main.length, snapClicks = new Map([...clicks].map(([k, v]) => [k, [...v]]));
+      const snapJsLen = jsKept.length;
+      fellBackToJs = false;
       try {
         const body = window.acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module' }).body;
         body.forEach(n => { if (n.type === 'VariableDeclaration') n.declarations.forEach(d => { if (d.id?.name) globals.add(d.id.name); }); });
         const ordered = [...body.filter(n => n.type !== 'FunctionDeclaration'), ...body.filter(n => n.type === 'FunctionDeclaration')];
         for (const n of ordered) main.push(...stmt(n, false));
+        // If mixed JS fallback occurred and JS code shares state with converted declarations, keep the script whole so nothing throws ReferenceError
+        if (fellBackToJs) {
+          const fallbackCode = jsKept.slice(snapJsLen).join('\n');
+          const sharedNames = new Set([...alias.keys(), ...lists, ...books, ...globals, ...(canvasCtxName ? [canvasCtxName] : [])]);
+          const refsConverted = [...sharedNames].some(id => id && new RegExp('\\b' + id.replace(/\$/g, '\\$') + '\\b').test(fallbackCode));
+          if (refsConverted) {
+            funcs.length = snapFuncs; main.length = snapMain;
+            clicks.clear(); for (const [k, v] of snapClicks) clicks.set(k, v);
+            jsKept.length = snapJsLen; jsKept.push(src.trim());
+            note('Script uses mixed DOM/JS features — kept together in one JS. block so variables stay in scope');
+            main.push('// Script kept together in one runnable JS. block:', 'JS.', src.trim(), 'EndJS.');
+          }
+        }
       } catch (e) {
+        funcs.length = snapFuncs; main.length = snapMain;
+        clicks.clear(); for (const [k, v] of snapClicks) clicks.set(k, v);
+        jsKept.length = snapJsLen; jsKept.push(src.trim());
         note('Script could not be split into K-Lang lines; kept runnable in JS.');
         main.push('JS.', src.trim(), 'EndJS.');
       }
@@ -3589,17 +4092,16 @@ startApp();
         click(id, fn);
       } catch (err) { note('Inline onclick kept as note: ' + err.message); }
     }
-    // Respect Convert choice: keep readable K-Lang output and add a note if raw JS queries DOM elements
-    if (jsKept.some(c => /getElementById|querySelector|getElementsBy/.test(c))) {
-      note('Some kept JS uses document queries (you can also re-import with "Wrap raw HTML in Page." for identical layout)');
-    }
+    const mergedFuncs = mergeJsLines(funcs);
+    const mergedMain = mergeJsLines(main);
+    const mergedClicks = [...clicks].flatMap(([label, body]) => [`OnClick(${q(label)}).`, ...mergeJsLines(body), 'EndClick.']);
     const header = [];
     if (!jsKept.length && !notes.length) header.push('// Converted cleanly to pure K-Lang!');
     else {
-      header.push(`// Converted to K-Lang (UI & logic converted; ${jsKept.length} advanced JS block(s) kept runnable).`);
+      header.push(`// Converted to K-Lang (${jsKept.length} JS. block(s) kept runnable).`);
       notes.forEach(t => header.push('// Note: ' + t));
     }
-    return [...header, ...libs, ...funcs, ...page, ...main, ...[...clicks].flatMap(([label, body]) => [`OnClick(${q(label)}).`, ...body, 'EndClick.'])].join('\n');
+    return [...header, ...libs, ...mergedFuncs, ...page, ...mergedMain, ...mergedClicks].join('\n');
   }
   $('to-html').onclick = () => {
     saveCode();
@@ -3608,7 +4110,7 @@ startApp();
     closeMenu();
     if (!c.ok) { showErrors(c.errors); return toast('Fix the errors first'); }
     const rawName = (store.get('klang_current_' + user) || 'klang-app').replace(/[\\/:*?"<>|]/g, '_');
-    const only = c.program.body.length === 1 && c.program.body[0].type === 'page';
+    const only = c.program.body.length === 1 && c.program.body[0].type === 'page' && !c.program.body[0].isScreen;
     const exportSrc = Object.keys(projFiles).length > 1 ? { files: { ...projFiles }, main: entry } : projFiles[entry];
     download(rawName + '.html', only ? c.program.body[0].html : toHtml(exportSrc, rawName)); toast('Saving HTML file');
   };
@@ -3618,7 +4120,7 @@ startApp();
     return new Promise(res => {
       if (htmlModeResolve) htmlModeResolve('cancel');
       htmlModeResolve = res;
-      $('html-mode-desc').innerHTML = `<b>${esc(fileName)}</b> uses ${esc(reasons)}. Choose <b>Convert to K-Lang code</b> to turn UI &amp; logic into readable K-Lang (keeping 3D/WebGL runnable in <code>JS.</code>), or <b>Wrap raw HTML in Page.</b> to run it identically.`;
+      $('html-mode-desc').innerHTML = `<b>${esc(fileName)}</b> uses ${esc(reasons)}. Choose <b>Convert to K-Lang code</b> to turn HTML, CSS &amp; JS into readable, runnable K-Lang (using <code>Screen.</code> for multi-canvas/WebGL apps), or <b>Wrap raw HTML in Page.</b> to keep the exact raw HTML.`;
       $('html-mode-scrim').classList.remove('hidden');
       $('hm-convert').focus();
     });

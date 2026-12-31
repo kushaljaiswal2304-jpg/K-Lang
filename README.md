@@ -1,4 +1,4 @@
-# K-Lang (v28.1)
+# K-Lang (v28.2)
 
 > **Status:** Under active development — feedback, bug reports, and ideas are welcome via GitHub Issues.
 >
@@ -14,7 +14,7 @@
 - **Inline math & clear text joining:** Write math directly (`Score=(Score + 5).`, `Print((Score + 5) * 2).`), use `&` or `JoinText(a, b, Out)` when you always want text joined, and `AddNums(a, b, Out)` for guaranteed numeric addition.
 - **Nested data & JSON:** Built-in `FromJSON`, `ToJSON`, `NestList`, `NestBook`, and 1-based dot-path `Pick(Root, "players.1.name", Who)`.
 - **Control flow, functions & simple OOP:** `If`/`OrIf`/`Otherwise`, `Check`/`When`, `While`, `Until`, `For`, `Repeat`, `Try`/`IfError`, `Make`/`Do`/`Give`, `Class`/`Extends`/`New`/`Method`/`Tell` (with optional `Start()` constructor hook).
-- **2D Canvas, Sprites, Audio & 3D:** 190+ built-in commands, HTML5 Canvas 2D drawing, sprites, keyboard/touch controls, Web Audio retro SFX/beeps, and optional Three.js r128 3D inside `JS.` blocks.
+- **UI controls, 2D Canvas, Sprites, Audio & 3D:** 190+ built-in commands including `Choice(...)` dropdown menus, HTML5 Canvas 2D drawing, sprites, keyboard/touch controls, Web Audio retro SFX/beeps, and optional Three.js r128 3D inside `JS.` blocks.
 - **In-browser Android APK Builder (`My Apps`):** Export signed Android `.apk` files (RSA-2048, APK Signature Scheme v2) with custom name, version, icon, splash screen, persistent signing keys, update builds, backup/restore, and delete with Undo.
 - **IDE built right in:**
   - Multi-file project tabs (`main.klang`, `+ File`) with `Include("file").`
@@ -22,8 +22,9 @@
   - Live autocomplete bar with parameter hints
   - Step debugger (tap line numbers for breakpoints, click 🐞 to step & inspect variables)
   - High-capacity IndexedDB storage (with `localStorage` fallback), automatic version history snapshots, and JSON backup/restore
-  - Two-way **K-Lang ↔ HTML5** converter (auto-run, theme parity, in-page `Ask` dialog, multi-file round-trip)
+  - Two-way **K-Lang ↔ HTML5** converter (auto-run, theme parity, in-page `Ask` dialog, multi-file round-trip, `:root` CSS variable resolution, and readable `Screen.` conversion for full 3D/WebGL & multi-canvas apps like *Sky Fleet*)
 - **Escape hatches:**
+  - `Screen("Title"). ... EndScreen.` for readable, isolated full-screen apps (combining `Library`, `FontLink`, `Style.`, `Canvas`, `Section`, `Title`, `Label`, `Button`, `Choice`, `Class`, `Css`, `Attr`, and `JS.`)
   - `JS. ... EndJS.` for full browser JavaScript APIs (`fetch`, WebSockets, WebGL, etc.)
   - `Page. ... EndPage.` for full-screen HTML/CSS/Canvas apps inside a sandboxed `iframe`
 
@@ -46,14 +47,14 @@ Print(Who).
 ## How to Run & Development
 
 1. Download or clone this repository.
-2. Open `K_Lang-v27.html` directly in any modern desktop or mobile browser (works offline for core K-Lang).
+2. Open `K_Lang-v28.html` directly in any modern desktop or mobile browser (works offline for core K-Lang).
    - *Tip:* Serving it over a local HTTP server (e.g. `python3 -m http.server 8000`) enables Web Crypto encryption (`PBKDF2` + `AES-GCM`) and Web Workers across all browsers.
 3. Optional external features (loaded on demand from CDNs when used):
    - **3D mode (`use3D`):** Three.js r128 (`cdnjs.cloudflare.com`)
    - **HTML → K-Lang converter:** Acorn 8.11.3 (`cdn.jsdelivr.net`)
 
 ### Development Notes
-- Everything lives in `K_Lang-v27.html` across three sections: HTML/CSS UI shell, `#klang-engine` (compiler & runtime), and `#klang-ui` (editor, storage, debugger, converter).
+- Everything lives in `K_Lang-v28.html` across three sections: HTML/CSS UI shell, `#klang-engine` (compiler & runtime), and `#klang-ui` (editor, storage, debugger, converter).
 - Please open an issue before making large changes, and include a small K-Lang snippet when reporting bugs.
 
 ---
@@ -65,7 +66,7 @@ Print(Who).
   - `JS.` blocks run in the main browser window if explicitly allowed (and can access browser storage/DOM/network).
   - Imported `.klang`, HTML, and backup files trigger a **Review before running** prompt with a **Safe Worker** option (Web Worker with a 4-second timeout for pure JS).
   - `Library()` only permits `cdnjs.cloudflare.com`, `cdn.jsdelivr.net`, and `unpkg.com`, but still executes remote third-party scripts when allowed.
-- **`Page.` isolation:** `Page.` blocks render inside a sandboxed `iframe` without `allow-same-origin` and validate `postMessage` storage payloads (plain objects only, prototype keys stripped, 1 MB cap, SHA-256 key hash).
+- **`Page.` & `Screen.` isolation:** Both render inside a sandboxed `iframe` without `allow-same-origin` and validate `postMessage` storage payloads (plain objects only, prototype keys stripped, 1 MB cap, SHA-256 key hash). `Screen.` also restricts `Item` tags, blocks unsafe `on*`/`srcdoc`/`javascript:` attributes & URLs, and only permits `fonts.googleapis.com` for `FontLink()`.
 - **No secrets:** Never paste private API keys or real passwords inside K-Lang programs.
 - **Reporting vulnerabilities:** Please open a GitHub issue (without sharing private data) or contact the repository owner directly.
 
@@ -73,6 +74,7 @@ Print(Who).
 
 ## Changelog
 
+- **v28.2** — Major **HTML → K-Lang** converter fix: fixed the runtime crashes found when running converted *Sky Fleet* (`Cannot read properties of null`, lost `<canvas>`/`<select>` elements, unresolved `var(--...)` CSS variables, `inherit` font values, split `JS.` scopes); added `Choice("id", "val:Label", "val2:Label2*")` dropdowns (in both K-Lang IDE and exported HTML5) and readable **`Screen("Title"). ... EndScreen.`** blocks (with `Style.`, `Library`, `FontLink`, `Canvas`, `Section`, `Title`, `Label`, `Button`, `Choice`, `TextInput`, `TextArea`, `Picture`, `Link`, `Item`, `Class`, `Css`, `Attr`, and `JS.`) running safely inside K-Lang's sandboxed iframe; resolved `:root` CSS custom properties & shorthands; merged consecutive `JS.` fallback lines and added a whole-script coherence guard; upgraded Canvas 2D conversion; skipped empty wrapper clutter; and assigned safe non-colliding DOM `id`s on created UI elements.
 - **v28.1** — Fixed all bugs found in `K_Lang-v28`: fixed inline `Make` calls in `OrIf` (now lazy via `Otherwise`/`If`), `While`/`Until` (safe with `Skip()`), case-insensitive matching (without clobbering built-in commands like `Add`), `Circle`/`Draw`/`Give`/`New`/`Do` arguments, and `_kl_rN` temp collisions; added one-line `Until` and `If ... Then <stmt>`; fixed `Shared` warning walk for `Try`/`IfError`, `Check`/`When`, and `Private`; removed silent `wrapAsPage` overrides when choosing **Convert to K-Lang**; hardened `ApkKit` (`crypto.subtle` guard), encrypted `My Apps` storage (protects RSA private signing keys), added `loadApps` error guard, fixed `closeHome()` double-modal bug, fixed splash Quirks Mode & null check, fixed `picture()` URL leak, validated `#a-restore` backups & Android package names, added **Delete** with Undo, Escape/backdrop close, `editingPkg` reset, and bumped version from `27.4` → `28.1`.
 - **v28.0** — Added in-browser **Android APK Builder (`ApkKit` + `My Apps`)** with RSA-2048 APK Signature Scheme v2 signing, persistent keys, icon/splash/version customization, one-line `If`/`OrIf`/`While`, inline `Make` calls, and `Shared` warnings inside `Make`.
 - **v27.4** — Major **HTML → K-Lang** converter upgrade: fixed the 21,000-line `Shared` variable explosion (now emits `Shared` only for globals actually used inside each function), added conversion for `for..of`, `switch`/`case`, `try`/`catch`, objects (`Book`/`Put`), arrow functions, ternaries, `Math.min/max/pow/sin/cos/tan/random`, string methods (`Upper`/`Lower`/`Tidy`/`Includes`/`Swap`/`Split`/`Join`), `JSON.parse`/`JSON.stringify`, inline math, Canvas 2D (`Setup`/`Color`/`Draw`/`Erase`/`Text`), and allowed CDN `<script src>` → `Library()`, while keeping complex WebGL/Three.js code runnable inside clean labeled `JS.` blocks instead of deleting it as `// NOT CONVERTED:`.
