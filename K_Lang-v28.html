@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0a0c">
-<title>K-Lang v28.3 IDE</title>
+<title>K-Lang v28.4 IDE</title>
 <style>
   :root {
     color-scheme: dark;
@@ -200,7 +200,7 @@
 <div id="auth" class="auth">
   <form class="auth-box glass" id="auth-form" autocomplete="off">
     <div class="brand"><span class="mark">K</span>-Lang</div>
-    <p class="auth-sub">Easy plain-English coding anywhere. Version 28.3.</p>
+    <p class="auth-sub">Easy plain-English coding anywhere. Version 28.4.</p>
     <label class="field"><span>Local profile name</span><input id="auth-user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>
     <label class="field"><span>Passcode (min 4 chars)</span><input id="auth-pass" type="password" maxlength="64"></label>
     <p class="auth-msg" id="auth-msg" role="alert"></p>
@@ -212,7 +212,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="app hidden">
   <header class="bar glass">
-    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v28.3</small></div>
+    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v28.4</small></div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button id="tab-code" role="tab" aria-selected="true">Code</button>
       <button id="tab-output" role="tab" aria-selected="false">Output</button>
@@ -460,7 +460,8 @@ const KLang = (function () {
     readpixels:{name:'ReadPixels',min:5,max:5,sig:'vvvvn'},
     textwidth:{name:'TextWidth',min:2,max:3,sig:'vnv'},
     random:{name:'Random',min:3,max:3,sig:'vvn'}, list:{name:'List',min:1,max:1,sig:'n'}, add:{name:'Add',min:2,max:2,sig:'nv'}, get:{name:'Get',min:3,max:3,sig:'nvn'}, set:{name:'Set',min:3,max:3,sig:'nvv'}, remove:{name:'Remove',min:2,max:2,sig:'nv'}, size:{name:'Size',min:2,max:2,sig:'nn'}, savelist:{name:'SaveList',min:2,max:2,sig:'vn'}, loadlist:{name:'LoadList',min:2,max:2,sig:'vn'}, sprite:{name:'Sprite',min:6,max:6,sig:'vvvvvv'}, move:{name:'Move',min:3,max:3,sig:'vvv'}, place:{name:'Place',min:3,max:3,sig:'vvv'}, position:{name:'Position',min:3,max:3,sig:'vnn'}, delete:{name:'Delete',min:1,max:1,sig:'v'}, showsprites:{name:'ShowSprites',min:0,max:0,sig:''}, touching:{name:'Touching',min:3,max:3,sig:'vvn'}, key:{name:'Key',min:2,max:2,sig:'vn'}, touch:{name:'Touch',min:3,max:3,sig:'nnn'}, beep:{name:'Beep',min:2,max:2,sig:'vv'}, sound:{name:'Sound',min:1,max:1,sig:'v'}, music:{name:'Music',min:1,max:1,sig:'v'}, stopsound:{name:'StopSound',min:0,max:0,sig:''}, frame:{name:'Frame',min:0,max:0,sig:''}, stopgame:{name:'StopGame',min:0,max:0,sig:''},
-    physics:{name:'Physics',min:1,max:2,sig:'vv'}, solid:{name:'Solid',min:1,max:1,sig:'v'}, gravity:{name:'Gravity',min:1,max:2,sig:'vv'}, walls:{name:'Walls',min:1,max:1,sig:'v'}, bounce:{name:'Bounce',min:2,max:2,sig:'vv'}, friction:{name:'Friction',min:2,max:2,sig:'vv'}, mass:{name:'Mass',min:2,max:2,sig:'vv'}, push:{name:'Push',min:3,max:3,sig:'vvv'}, setspeed:{name:'SetSpeed',min:3,max:3,sig:'vvv'}, getspeed:{name:'GetSpeed',min:3,max:3,sig:'vnn'}, hop:{name:'Hop',min:2,max:2,sig:'vv'}, onground:{name:'OnGround',min:2,max:2,sig:'vn'}, colliding:{name:'Colliding',min:3,max:3,sig:'vvn'}, physicsoff:{name:'PhysicsOff',min:1,max:1,sig:'v'}, physicsstep:{name:'PhysicsStep',min:0,max:1,sig:'v'}
+    physics:{name:'Physics',min:1,max:2,sig:'vv'}, solid:{name:'Solid',min:1,max:1,sig:'v'}, gravity:{name:'Gravity',min:1,max:2,sig:'vv'}, walls:{name:'Walls',min:1,max:1,sig:'v'}, bounce:{name:'Bounce',min:2,max:2,sig:'vv'}, friction:{name:'Friction',min:2,max:2,sig:'vv'}, mass:{name:'Mass',min:2,max:2,sig:'vv'}, push:{name:'Push',min:3,max:3,sig:'vvv'}, setspeed:{name:'SetSpeed',min:3,max:3,sig:'vvv'}, getspeed:{name:'GetSpeed',min:3,max:3,sig:'vnn'}, hop:{name:'Hop',min:2,max:2,sig:'vv'}, onground:{name:'OnGround',min:2,max:2,sig:'vn'}, colliding:{name:'Colliding',min:3,max:3,sig:'vvn'}, physicsoff:{name:'PhysicsOff',min:1,max:1,sig:'v'}, physicsstep:{name:'PhysicsStep',min:0,max:1,sig:'v'},
+    world3d:{name:'World3D',min:0,max:2,sig:'vv'}, camera3d:{name:'Camera3D',min:3,max:6,sig:'vvvvvv'}, sky3d:{name:'Sky3D',min:1,max:1,sig:'v'}, box3d:{name:'Box3D',min:8,max:8,sig:'vvvvvvvv'}, sphere3d:{name:'Sphere3D',min:6,max:6,sig:'vvvvvv'}, floor3d:{name:'Floor3D',min:8,max:8,sig:'vvvvvvvv'}, solid3d:{name:'Solid3D',min:1,max:1,sig:'v'}, physics3d:{name:'Physics3D',min:1,max:1,sig:'v'}, physics3doff:{name:'Physics3DOff',min:1,max:1,sig:'v'}, gravity3d:{name:'Gravity3D',min:1,max:3,sig:'vvv'}, bounce3d:{name:'Bounce3D',min:2,max:2,sig:'vv'}, friction3d:{name:'Friction3D',min:2,max:2,sig:'vv'}, mass3d:{name:'Mass3D',min:2,max:2,sig:'vv'}, push3d:{name:'Push3D',min:4,max:4,sig:'vvvv'}, setspeed3d:{name:'SetSpeed3D',min:4,max:4,sig:'vvvv'}, getspeed3d:{name:'GetSpeed3D',min:4,max:4,sig:'vnnn'}, place3d:{name:'Place3D',min:4,max:4,sig:'vvvv'}, pos3d:{name:'Pos3D',min:4,max:4,sig:'vnnn'}, hop3d:{name:'Hop3D',min:2,max:2,sig:'vv'}, onground3d:{name:'OnGround3D',min:2,max:2,sig:'vn'}, colliding3d:{name:'Colliding3D',min:3,max:3,sig:'vvn'}, delete3d:{name:'Delete3D',min:1,max:1,sig:'v'}, show3d:{name:'Show3D',min:0,max:0,sig:''}, physicsstep3d:{name:'PhysicsStep3D',min:0,max:1,sig:'v'}, hud3d:{name:'Hud3D',min:1,max:1,sig:'v'}
   };
   const CONTROL = ['If','Then','Otherwise','EndIf','EndClick','While','EndWhile','EndRepeat','Until','EndUntil','Check','When','EndCheck','Firstly','So','Now','OrIf','Make','EndMake','Do','Give','Leave','StopLoop','Skip','For','EndFor','Try','IfError','EndTry','MustBe','Shared','Private','Class','Extends','New','Method','EndMethod','Tell','Use','Page','EndPage','Screen','EndScreen','Style','EndStyle','EndSection','Include'];
   /* word, number, list and book commands. sig: v = value, n = name */
@@ -660,7 +661,7 @@ const KLang = (function () {
   const ALL_CMD_LOWER = new Set(COMMAND_NAMES.map(s => s.toLowerCase()));
   const MAX_CANVAS = 4000;
   const AsyncFn = (async () => {}).constructor;
-  const JS_ARGS = ['ctx', 'canvas', 'vars', 'print', 'frame', 'every', 'on', 'fetch', 'use3D'];
+  const JS_ARGS = ['ctx', 'canvas', 'vars', 'print', 'frame', 'every', 'on', 'fetch', 'use3D', 'usePhysics3D'];
 
   function normalize(src) {
     return String(src).replace(/\r\n?/g, '\n')
@@ -993,7 +994,7 @@ const KLang = (function () {
     const files = opts.files || null, entryFile = opts.file || 'main.klang';
     const flat = [], errors = [], warnings = [], jsBlocks = [], libUrls = [];
     const included = new Set([entryFile.toLowerCase()]);
-    let usesPhysics = false;
+    let usesPhysics = false, usesPhysics3D = false;
 
     function scanSource(srcText, fileName, stack) {
       const lines = normalize(srcText).split('\n'), exact = String(srcText).replace(/\r\n?/g, '\n').split('\n');
@@ -1051,6 +1052,7 @@ const KLang = (function () {
             const rawName = parseStr(inc[1].trim());
             if (!rawName) { errors.push({ line: ln, file: fileName, msg: 'Include needs a file name in "quotes", like Include("helpers").' }); return; }
             if (rawName.toLowerCase() === 'physics') { usesPhysics = true; return; }
+            if (rawName.toLowerCase() === 'physics3d') { usesPhysics3D = true; return; }
             if (!files) { errors.push({ line: ln, file: fileName, msg: `Include("${rawName}") needs a project with multiple files.` }); return; }
             const want = rawName.endsWith('.klang') ? rawName : rawName + '.klang';
             const matchKey = Object.keys(files).find(k => k.toLowerCase() === rawName.toLowerCase() || k.toLowerCase() === want.toLowerCase());
@@ -1456,12 +1458,224 @@ const KLang = (function () {
         walk(f.body);
         found.filter(n => !declared.has(n.name)).forEach(n => warnings.push({ line: n.line, msg: `Inside Make, ${n.name} is a new private copy. To change the outside one, write Shared ${n.name}. first.` }));
       }
-      return { ok: true, program: { body: r.body, handlers, funcs, classes, jsBlocks, libUrls, warnings, entryFile, usesPhysics } };
+      return { ok: true, program: { body: r.body, handlers, funcs, classes, jsBlocks, libUrls, warnings, entryFile, usesPhysics, usesPhysics3D } };
     } catch (e) {
       if (e instanceof KError) return { ok: false, errors: [{ line: e.line, msg: e.message }] };
       if (e instanceof RangeError) return { ok: false, errors: [{ line: 0, msg: 'Too many blocks inside each other. Try making your program flatter.' }] };
       throw e;
     }
+  }
+
+  /* ---------- built-in 3D rigid-body physics engine (Include("physics3d"). / usePhysics3D()) ---------- */
+  function createPhysics3D(opts = {}) {
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const g = { x: 0, y: opts.gravity !== undefined ? Number(opts.gravity) : -20, z: 0 };
+    if (opts.gx !== undefined) g.x = Number(opts.gx);
+    if (opts.gy !== undefined) g.y = Number(opts.gy);
+    if (opts.gz !== undefined) g.z = Number(opts.gz);
+    const substeps = Math.max(1, Math.min(12, Math.round(opts.substeps || 4)));
+    let floorY = opts.floorY !== undefined && opts.floorY !== null ? Number(opts.floorY) : null;
+    const bodies = new Map(); // id -> body
+    const pairs = new Set();
+    let autoId = 0, lastTs = 0;
+
+    const getKey = ref => {
+      if (typeof ref === 'string') return ref;
+      if (ref && typeof ref === 'object') {
+        if (ref.__klPhysId) return ref.__klPhysId;
+        for (const [k, b] of bodies) if (b.target === ref) return k;
+      }
+      return null;
+    };
+    const need = ref => { const k = getKey(ref); return k ? bodies.get(k) : null; };
+    const syncOut = b => {
+      const t = b.target;
+      if (!t) return;
+      if (t.position) { t.position.x = b.x; t.position.y = b.y; t.position.z = b.z; }
+      else { t.x = b.x; t.y = b.y; t.z = b.z; }
+    };
+    const readIn = t => {
+      if (!t) return { x: 0, y: 0, z: 0 };
+      if (t.position) return { x: t.position.x || 0, y: t.position.y || 0, z: t.position.z || 0 };
+      return { x: t.x || 0, y: t.y || 0, z: t.z || 0 };
+    };
+    const add = (target, cfg = {}) => {
+      const isStr = typeof target === 'string';
+      const id = cfg.id || (isStr ? target : (target && target.__klPhysId) || ('__b3d_' + (++autoId)));
+      const tObj = isStr ? null : target;
+      if (tObj && typeof tObj === 'object') tObj.__klPhysId = id;
+      const p = cfg.x !== undefined ? { x: cfg.x, y: cfg.y || 0, z: cfg.z || 0 } : readIn(tObj);
+      const dynamic = cfg.dynamic !== undefined ? Boolean(cfg.dynamic) : !cfg.solid;
+      const shape = cfg.shape === 'sphere' ? 'sphere' : 'box';
+      const r = cfg.radius !== undefined ? Number(cfg.radius) : 0.5;
+      const w = cfg.w !== undefined ? Number(cfg.w) : (shape === 'sphere' ? r * 2 : 1);
+      const h = cfg.h !== undefined ? Number(cfg.h) : (shape === 'sphere' ? r * 2 : 1);
+      const d = cfg.d !== undefined ? Number(cfg.d) : (shape === 'sphere' ? r * 2 : 1);
+      const mass = dynamic ? Math.max(0.05, Number(cfg.mass !== undefined ? cfg.mass : 1)) : 0;
+      const b = {
+        id, target: tObj, dynamic, shape,
+        x: Number(p.x) || 0, y: Number(p.y) || 0, z: Number(p.z) || 0,
+        vx: Number(cfg.vx) || 0, vy: Number(cfg.vy) || 0, vz: Number(cfg.vz) || 0,
+        hw: w * 0.5, hh: h * 0.5, hd: d * 0.5, r,
+        mass, invMass: dynamic ? 1 / mass : 0,
+        bounce: clamp(Number(cfg.bounce !== undefined ? cfg.bounce : (dynamic ? 0.35 : 0)), 0, 1.2),
+        friction: clamp(Number(cfg.friction !== undefined ? cfg.friction : 0.88), 0, 1),
+        drag: clamp(Number(cfg.drag !== undefined ? cfg.drag : 0.012), 0, 0.5),
+        grounded: false
+      };
+      bodies.set(id, b);
+      syncOut(b);
+      return b;
+    };
+    const solid = (target, cfg = {}) => add(target, Object.assign({}, cfg, { dynamic: false, solid: true }));
+    const detect = (a, b) => {
+      if (a.shape === 'sphere' && b.shape === 'sphere') {
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        const rs = a.r + b.r, d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= rs * rs) return null;
+        const dist = Math.sqrt(d2);
+        return dist < 1e-6 ? { nx: 0, ny: 1, nz: 0, pen: rs } : { nx: dx / dist, ny: dy / dist, nz: dz / dist, pen: rs - dist };
+      }
+      if (a.shape === 'sphere' || b.shape === 'sphere') {
+        const flip = b.shape === 'sphere';
+        const sp = flip ? b : a, bx = flip ? a : b;
+        const px = clamp(sp.x, bx.x - bx.hw, bx.x + bx.hw);
+        const py = clamp(sp.y, bx.y - bx.hh, bx.y + bx.hh);
+        const pz = clamp(sp.z, bx.z - bx.hd, bx.z + bx.hd);
+        const dx = px - sp.x, dy = py - sp.y, dz = pz - sp.z;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        let nx = 0, ny = 0, nz = 0, pen = 0;
+        if (d2 > 1e-8) {
+          if (d2 >= sp.r * sp.r) return null;
+          const dist = Math.sqrt(d2);
+          nx = dx / dist; ny = dy / dist; nz = dz / dist; pen = sp.r - dist;
+        } else {
+          // Center inside box: push out along nearest face
+          const faces = [
+            [bx.y + bx.hh - sp.y, 0, -1, 0],
+            [sp.y - (bx.y - bx.hh), 0, 1, 0],
+            [bx.x + bx.hw - sp.x, -1, 0, 0],
+            [sp.x - (bx.x - bx.hw), 1, 0, 0],
+            [bx.z + bx.hd - sp.z, 0, 0, -1],
+            [sp.z - (bx.z - bx.hd), 0, 0, 1]
+          ].sort((p, q) => p[0] - q[0]);
+          const f = faces[0];
+          nx = f[1]; ny = f[2]; nz = f[3]; pen = f[0] + sp.r;
+        }
+        return flip ? { nx: -nx, ny: -ny, nz: -nz, pen } : { nx, ny, nz, pen };
+      }
+      const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+      const ox = a.hw + b.hw - Math.abs(dx);
+      const oy = a.hh + b.hh - Math.abs(dy);
+      const oz = a.hd + b.hd - Math.abs(dz);
+      if (ox <= 0 || oy <= 0 || oz <= 0) return null;
+      if (ox <= oy && ox <= oz) return { nx: dx < 0 ? -1 : 1, ny: 0, nz: 0, pen: ox };
+      if (oy <= oz) return { nx: 0, ny: dy < 0 ? -1 : 1, nz: 0, pen: oy };
+      return { nx: 0, ny: 0, nz: dz < 0 ? -1 : 1, pen: oz };
+    };
+    const step = dtArg => {
+      let dt;
+      if (dtArg !== undefined) dt = Number(dtArg);
+      else {
+        const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+        dt = lastTs ? (now - lastTs) / 1000 : 1 / 60;
+        lastTs = now;
+      }
+      dt = clamp(Number.isFinite(dt) ? dt : 1 / 60, 0.001, 0.05);
+      const h = dt / substeps;
+      pairs.clear();
+      const list = [...bodies.values()];
+      for (const b of list) b.grounded = false;
+      for (let s = 0; s < substeps; s++) {
+        // 1. Integrate
+        for (const b of list) {
+          if (!b.dynamic) continue;
+          const air = Math.pow(1 - b.drag, h * 60);
+          b.vx = (b.vx + g.x * h) * air;
+          b.vy = (b.vy + g.y * h) * air;
+          b.vz = (b.vz + g.z * h) * air;
+          b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h;
+          if (b.shape === 'sphere' && b.target && b.target.rotation && b.r > 0) {
+            b.target.rotation.z -= (b.vx * h) / b.r;
+            b.target.rotation.x += (b.vz * h) / b.r;
+          }
+        }
+        // 2. Optional infinite floor plane
+        if (floorY !== null) {
+          for (const b of list) {
+            if (!b.dynamic) continue;
+            const ext = b.shape === 'sphere' ? b.r : b.hh;
+            if (b.y - ext < floorY) {
+              b.y = floorY + ext;
+              if (b.vy < 0) b.vy = Math.abs(b.vy) < 0.8 ? 0 : -b.vy * b.bounce;
+              b.grounded = true;
+              const f = Math.pow(b.friction, h * 60);
+              b.vx *= f; b.vz *= f;
+              if (Math.abs(b.vx) < 0.03) b.vx = 0;
+              if (Math.abs(b.vz) < 0.03) b.vz = 0;
+            }
+          }
+        }
+        // 3. Pair collisions
+        for (let i = 0; i < list.length; i++) {
+          const a = list[i];
+          for (let j = i + 1; j < list.length; j++) {
+            const b = list[j];
+            const invSum = a.invMass + b.invMass;
+            if (invSum === 0) continue;
+            const col = detect(a, b);
+            if (!col) continue;
+            pairs.add(a.id + '\0' + b.id);
+            pairs.add(b.id + '\0' + a.id);
+            const { nx, ny, nz, pen } = col;
+            const corr = pen / invSum;
+            if (a.dynamic) { a.x -= nx * corr * a.invMass; a.y -= ny * corr * a.invMass; a.z -= nz * corr * a.invMass; }
+            if (b.dynamic) { b.x += nx * corr * b.invMass; b.y += ny * corr * b.invMass; b.z += nz * corr * b.invMass; }
+            // Y points UP in 3D: normal A->B with ny < -0.5 means B is ABOVE A (B grounded on A)
+            if (a.dynamic && ny < -0.5) a.grounded = true;
+            if (b.dynamic && ny > 0.5) b.grounded = true;
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy, rvz = b.vz - a.vz;
+            const rvn = rvx * nx + rvy * ny + rvz * nz;
+            if (rvn < 0) {
+              const e = -rvn < 0.8 ? 0 : Math.max(a.bounce, b.bounce);
+              const imp = -(1 + e) * rvn / invSum;
+              if (a.dynamic) { a.vx -= imp * a.invMass * nx; a.vy -= imp * a.invMass * ny; a.vz -= imp * a.invMass * nz; }
+              if (b.dynamic) { b.vx += imp * b.invMass * nx; b.vy += imp * b.invMass * ny; b.vz += imp * b.invMass * nz; }
+            }
+            if (Math.abs(ny) > 0.5) {
+              const f = Math.pow(clamp(Math.sqrt(a.friction * b.friction), 0, 1), h * 60);
+              if (a.dynamic && ny < -0.5) {
+                a.vx = b.vx + (a.vx - b.vx) * f; a.vz = b.vz + (a.vz - b.vz) * f;
+                if (Math.abs(a.vx - b.vx) < 0.03) a.vx = b.vx;
+                if (Math.abs(a.vz - b.vz) < 0.03) a.vz = b.vz;
+              }
+              if (b.dynamic && ny > 0.5) {
+                b.vx = a.vx + (b.vx - a.vx) * f; b.vz = a.vz + (b.vz - a.vz) * f;
+                if (Math.abs(b.vx - a.vx) < 0.03) b.vx = a.vx;
+                if (Math.abs(b.vz - a.vz) < 0.03) b.vz = a.vz;
+              }
+            }
+          }
+        }
+      }
+      for (const b of list) syncOut(b);
+    };
+    return {
+      bodies,
+      add,
+      solid,
+      get: need,
+      remove: ref => { const k = getKey(ref); if (k) bodies.delete(k); },
+      setGravity: (x, y, z) => { if (y === undefined) { g.x = 0; g.y = Number(x); g.z = 0; } else { g.x = Number(x); g.y = Number(y); g.z = Number(z); } },
+      setFloor: y => { floorY = y === null || y === undefined ? null : Number(y); },
+      push: (ref, fx, fy, fz) => { const b = need(ref); if (b && b.dynamic) { b.vx += fx * b.invMass; b.vy += fy * b.invMass; b.vz += fz * b.invMass; } },
+      setVelocity: (ref, vx, vy, vz) => { const b = need(ref); if (b && b.dynamic) { b.vx = vx; b.vy = vy; b.vz = vz; } },
+      hop: (ref, power = 9) => { const b = need(ref); if (b && b.dynamic && b.grounded) { b.vy = Math.abs(power); b.grounded = false; return true; } return false; },
+      isGrounded: ref => { const b = need(ref); return Boolean(b && b.grounded); },
+      isColliding: (a, b) => { const ka = getKey(a), kb = getKey(b); return Boolean(ka && kb && pairs.has(ka + '\0' + kb)); },
+      place: (ref, x, y, z) => { const b = need(ref); if (b) { b.x = x; b.y = y; b.z = z; syncOut(b); } },
+      step
+    };
   }
 
   /* ------------------------------ runtime ------------------------------ */
@@ -1610,6 +1824,9 @@ const KLang = (function () {
     }
     async function loop(body) { try { await execBlock(body); } catch (e) { if (e instanceof Sig && e.kind === 'skip') return true; if (e instanceof Sig && e.kind === 'stoploop') return false; throw e; } return true; }
     const sprites = new Map(), images = new Map(), failedImages = new Set(), held = new Set(), touch = { x:0, y:0, down:false };
+    const phys3d = createPhysics3D({ gravity: -20 });
+    const objs3d = new Map();
+    let world3d = null, phys3dOn = Boolean(program.usesPhysics3D), last3dTs = 0;
     /* ---------- built-in 2D physics engine (Include("physics").) ---------- */
     const phys = {
       on: Boolean(program.usesPhysics),
@@ -1922,6 +2139,208 @@ const KLang = (function () {
         }
         case 'PhysicsOff': { phys.bodies.delete(val(0)); break; }
         case 'PhysicsStep': { phys.on = true; stepPhysics(a[0] ? nm(0) : 1 / 60); break; }
+        case 'World3D': {
+          rt.live = true;
+          const w = a[0] ? Math.min(Math.max(Math.round(nm(0)), 100), 1600) : 420;
+          const h = a[1] ? Math.min(Math.max(Math.round(nm(1)), 100), 1200) : 280;
+          if (!host.use3D) throw new KError(line, '3D mode is not available here.');
+          if (world3d && world3d.dispose) world3d.dispose();
+          objs3d.clear();
+          world3d = await host.use3D(w, h);
+          if (rt.stopped) { if (world3d.dispose) world3d.dispose(); throw new Stop(); }
+          if (world3d.dispose) rt.cleanups.push(() => { if (world3d) { world3d.dispose(); world3d = null; } });
+          if (world3d.camera && world3d.camera.position) {
+            world3d.camera.position.set(0, 5.5, 13);
+            if (world3d.camera.lookAt) world3d.camera.lookAt(0, 1.5, 0);
+          }
+          if (world3d.THREE && world3d.scene) world3d.scene.background = new world3d.THREE.Color('#0f172a');
+          // Attach pointer/touch listeners on 3D canvas so Touch() works on phones too!
+          if (world3d.canvas && world3d.canvas.addEventListener) {
+            listen();
+            const cel = world3d.canvas;
+            const at3 = e => {
+              const b = cel.getBoundingClientRect();
+              if (!b.width || !b.height) return;
+              touch.x = Math.round((e.clientX - b.left) * (Number(cel.dataset?.w) || cel.width || w) / b.width);
+              touch.y = Math.round((e.clientY - b.top) * (Number(cel.dataset?.h) || cel.height || h) / b.height);
+            };
+            const pd = e => { touch.down = true; at3(e); };
+            cel.addEventListener('pointerdown', pd); cel.addEventListener('pointermove', at3);
+            rt.cleanups.push(() => { cel.removeEventListener('pointerdown', pd); cel.removeEventListener('pointermove', at3); });
+          }
+          break;
+        }
+        case 'Sky3D': {
+          if (!world3d) throw new KError(line, 'Call World3D(420, 280). first to start the 3D world.');
+          if (world3d.THREE && world3d.scene) world3d.scene.background = new world3d.THREE.Color(val(0));
+          break;
+        }
+        case 'Camera3D': {
+          if (!world3d) throw new KError(line, 'Call World3D(420, 280). first to start the 3D world.');
+          if (world3d.camera && world3d.camera.position) {
+            world3d.camera.position.set(nm(0), nm(1), nm(2));
+            if (a[3] && a[4] && a[5] && world3d.camera.lookAt) world3d.camera.lookAt(nm(3), nm(4), nm(5));
+          }
+          break;
+        }
+        case 'Hud3D': {
+          if (!world3d) throw new KError(line, 'Call World3D(420, 280). first to start the 3D world.');
+          if (world3d.hud) world3d.hud(val(0));
+          break;
+        }
+        case 'Box3D':
+        case 'Floor3D': {
+          const id = val(0), x = nm(1), y = nm(2), z = nm(3), w = nm(4), h = nm(5), d = nm(6), col = val(7);
+          const isFloor = n.name === 'Floor3D';
+          if (w <= 0 || h <= 0 || d <= 0) throw new KError(line, n.name + ' size values must be greater than 0.');
+          let mesh = null;
+          if (objs3d.has(id)) {
+            const old = objs3d.get(id);
+            if (old.mesh && world3d?.scene) world3d.scene.remove(old.mesh);
+          }
+          if (world3d && world3d.THREE && world3d.scene) {
+            const T = world3d.THREE;
+            mesh = new T.Mesh(
+              new T.BoxGeometry(w, h, d),
+              new T.MeshStandardMaterial({ color: col, roughness: isFloor ? 0.8 : 0.45, metalness: 0.1 })
+            );
+            mesh.position.set(x, y, z);
+            world3d.scene.add(mesh);
+          }
+          const rec = { id, mesh, shape: 'box', x, y, z, w, h, d };
+          objs3d.set(id, rec);
+          if (isFloor) { phys3dOn = true; phys3d.solid(mesh || rec, { id, shape: 'box', x, y, z, w, h, d, bounce: 0, friction: 0.88 }); }
+          else if (phys3dOn) { phys3d.add(mesh || rec, { id, shape: 'box', x, y, z, w, h, d }); }
+          else { phys3d.remove(id); }
+          break;
+        }
+        case 'Sphere3D': {
+          const id = val(0), x = nm(1), y = nm(2), z = nm(3), r = nm(4), col = val(5);
+          if (r <= 0) throw new KError(line, 'Sphere3D radius must be greater than 0.');
+          let mesh = null;
+          if (objs3d.has(id)) {
+            const old = objs3d.get(id);
+            if (old.mesh && world3d?.scene) world3d.scene.remove(old.mesh);
+          }
+          if (world3d && world3d.THREE && world3d.scene) {
+            const T = world3d.THREE;
+            mesh = new T.Mesh(
+              new T.SphereGeometry(r, 20, 16),
+              new T.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.15 })
+            );
+            mesh.position.set(x, y, z);
+            world3d.scene.add(mesh);
+          }
+          const rec = { id, mesh, shape: 'sphere', x, y, z, r };
+          objs3d.set(id, rec);
+          if (phys3dOn) { phys3d.add(mesh || rec, { id, shape: 'sphere', x, y, z, radius: r }); }
+          else { phys3d.remove(id); }
+          break;
+        }
+        case 'Solid3D': {
+          const id = val(0), rec = objs3d.get(id);
+          if (!rec) throw new KError(line, `There is no 3D object called "${id}".`);
+          phys3dOn = true;
+          phys3d.solid(rec.mesh || rec, { id, shape: rec.shape, x: rec.mesh ? rec.mesh.position.x : rec.x, y: rec.mesh ? rec.mesh.position.y : rec.y, z: rec.mesh ? rec.mesh.position.z : rec.z, w: rec.w, h: rec.h, d: rec.d, radius: rec.r });
+          break;
+        }
+        case 'Physics3D': {
+          const id = val(0), rec = objs3d.get(id);
+          if (!rec) throw new KError(line, `There is no 3D object called "${id}".`);
+          phys3dOn = true;
+          phys3d.add(rec.mesh || rec, { id, shape: rec.shape, x: rec.mesh ? rec.mesh.position.x : rec.x, y: rec.mesh ? rec.mesh.position.y : rec.y, z: rec.mesh ? rec.mesh.position.z : rec.z, w: rec.w, h: rec.h, d: rec.d, radius: rec.r });
+          break;
+        }
+        case 'Physics3DOff': { phys3d.remove(val(0)); break; }
+        case 'Gravity3D': {
+          phys3dOn = true;
+          if (a[1] && a[2]) phys3d.setGravity(nm(0), nm(1), nm(2));
+          else phys3d.setGravity(nm(0));
+          break;
+        }
+        case 'Bounce3D': {
+          const id = val(0), b = phys3d.get(id);
+          if (!b) throw new KError(line, `3D object "${id}" does not have physics yet. Add Include("physics3d"). first.`);
+          b.bounce = pClamp(nm(1), 0, 1.2); break;
+        }
+        case 'Friction3D': {
+          const id = val(0), b = phys3d.get(id);
+          if (!b) throw new KError(line, `3D object "${id}" does not have physics yet.`);
+          b.friction = pClamp(nm(1), 0, 1); break;
+        }
+        case 'Mass3D': {
+          const id = val(0), m = nm(1);
+          if (m <= 0) throw new KError(line, 'Mass3D must be greater than 0.');
+          const b = phys3d.get(id);
+          if (!b) throw new KError(line, `3D object "${id}" does not have physics yet.`);
+          b.mass = m; b.invMass = b.dynamic ? 1 / m : 0; break;
+        }
+        case 'Push3D': {
+          const id = val(0);
+          if (!phys3d.get(id)) throw new KError(line, `3D object "${id}" does not have physics yet.`);
+          phys3d.push(id, nm(1), nm(2), nm(3)); break;
+        }
+        case 'SetSpeed3D': {
+          const id = val(0);
+          if (!phys3d.get(id)) throw new KError(line, `3D object "${id}" does not have physics yet.`);
+          phys3d.setVelocity(id, nm(1), nm(2), nm(3)); break;
+        }
+        case 'GetSpeed3D': {
+          const b = phys3d.get(val(0));
+          put(a[1], b ? Math.round(b.vx * 100) / 100 : 0);
+          put(a[2], b ? Math.round(b.vy * 100) / 100 : 0);
+          put(a[3], b ? Math.round(b.vz * 100) / 100 : 0);
+          break;
+        }
+        case 'Place3D': {
+          const id = val(0), rec = objs3d.get(id);
+          if (!rec) throw new KError(line, `There is no 3D object called "${id}".`);
+          const x = nm(1), y = nm(2), z = nm(3);
+          if (phys3d.get(id)) phys3d.place(id, x, y, z);
+          else if (rec.mesh) rec.mesh.position.set(x, y, z);
+          else { rec.x = x; rec.y = y; rec.z = z; }
+          break;
+        }
+        case 'Pos3D': {
+          const id = val(0), rec = objs3d.get(id);
+          if (!rec) throw new KError(line, `There is no 3D object called "${id}".`);
+          const b = phys3d.get(id);
+          if (b) { put(a[1], Math.round(b.x * 100) / 100); put(a[2], Math.round(b.y * 100) / 100); put(a[3], Math.round(b.z * 100) / 100); }
+          else if (rec.mesh) { put(a[1], Math.round(rec.mesh.position.x * 100) / 100); put(a[2], Math.round(rec.mesh.position.y * 100) / 100); put(a[3], Math.round(rec.mesh.position.z * 100) / 100); }
+          else { put(a[1], rec.x); put(a[2], rec.y); put(a[3], rec.z); }
+          break;
+        }
+        case 'Hop3D': {
+          const id = val(0);
+          if (!phys3d.get(id)) throw new KError(line, `3D object "${id}" does not have physics yet.`);
+          phys3d.hop(id, nm(1)); break;
+        }
+        case 'OnGround3D': {
+          const id = val(0);
+          if (!objs3d.has(id)) throw new KError(line, `There is no 3D object called "${id}".`);
+          put(a[1], yes(phys3d.isGrounded(id))); break;
+        }
+        case 'Colliding3D': {
+          const idA = val(0), idB = val(1);
+          if (!objs3d.has(idA) || !objs3d.has(idB)) throw new KError(line, 'Colliding3D needs two existing 3D objects.');
+          put(a[2], yes(phys3d.isColliding(idA, idB))); break;
+        }
+        case 'Delete3D': {
+          const id = val(0), rec = objs3d.get(id);
+          if (rec && rec.mesh && world3d?.scene) world3d.scene.remove(rec.mesh);
+          objs3d.delete(id); phys3d.remove(id); break;
+        }
+        case 'PhysicsStep3D': { phys3dOn = true; phys3d.step(a[0] ? nm(0) : 1 / 60); break; }
+        case 'Show3D': {
+          let t;
+          do { t = await new Promise(res => requestAnimationFrame(res)); if (rt.stopped) throw new Stop(); } while (t && t - lastFrame < 15);
+          const dt = last3dTs && t ? (t - last3dTs) / 1000 : 1 / 60;
+          last3dTs = t || 0; lastFrame = t || 0;
+          if (phys3dOn) phys3d.step(dt);
+          if (world3d && world3d.render) world3d.render();
+          framed = lastPause = Date.now();
+          break;
+        }
         case 'StopGame': rt.stop(); throw new Stop();
       }
     }
@@ -2058,7 +2477,8 @@ const KLang = (function () {
               break;
             } catch (e) { if (e instanceof Stop) throw e; throw new KError(line, 'Safe JS error: ' + e.message); }
           }
-          try { await new AsyncFn(...JS_ARGS, n.code)(host.canvas.ctx, host.canvas.el, vars, x => { if (!rt.stopped) host.print(String(x)); }, frame, every, on, window.fetch.bind(window), use3D); }
+          const usePhysics3D = opts => createPhysics3D(opts);
+          try { await new AsyncFn(...JS_ARGS, n.code)(host.canvas.ctx, host.canvas.el, vars, x => { if (!rt.stopped) host.print(String(x)); }, frame, every, on, window.fetch.bind(window), use3D, usePhysics3D); }
           catch (e) { if (e instanceof Stop) throw e; throw new KError(line, 'JavaScript error: ' + e.message); }
           break;
         }
@@ -2412,6 +2832,54 @@ Otherwise.
 Print("Too low!").
 EndIf.
 EndIf.` },
+    { id:'physics3d', title:'3D Physics Demo', code:
+`// Built-in 3D Physics Engine — just write Include("physics3d").!
+Include("physics3d").
+World3D(420, 280).
+Sky3D("#0b1120").
+Camera3D(0, 6.5, 14, 0, 1.5, 0).
+Hud3D("Arrows/WASD: roll · Space: hop!").
+
+// Solid floor & floating platform
+Floor3D("ground", 0, 0, 0, 14, 1, 14, "#16a34a").
+Floor3D("plat", 3.2, 2.2, -1, 4.4, 0.6, 4.4, "#64748b").
+
+// Player cube (automatically has gravity + collisions!)
+Box3D("hero", -2.2, 4, 0, 1.2, 1.2, 1.2, "#a855f7").
+Bounce3D("hero", 0.15).
+Friction3D("hero", 0.86).
+
+// Bouncy blue sphere & orange crate
+Sphere3D("ball", 3.0, 6.5, -1, 0.75, "#38bdf8").
+Bounce3D("ball", 0.85).
+
+Box3D("crate", 0.2, 5.5, 0, 1.4, 1.4, 1.4, "#f59e0b").
+Mass3D("crate", 2).
+Bounce3D("crate", 0.25).
+
+Sphere3D("ball2", -0.8, 8.5, 0.4, 0.6, "#f472b6").
+Bounce3D("ball2", 0.88).
+
+Print("3D Physics ready! Arrows/WASD + Space.").
+Repeat(99999).
+  Key("ArrowLeft", Left).
+  Key("a", KeyA).
+  Key("ArrowRight", Right).
+  Key("d", KeyD).
+  Key("ArrowUp", Up).
+  Key("w", KeyW).
+  Key("ArrowDown", Down).
+  Key("s", KeyS).
+  Key(" ", Space).
+
+  If (Left="yes") Or (KeyA="yes") Then. Push3D("hero", -0.8, 0, 0). EndIf.
+  If (Right="yes") Or (KeyD="yes") Then. Push3D("hero", 0.8, 0, 0). EndIf.
+  If (Up="yes") Or (KeyW="yes") Then. Push3D("hero", 0, 0, -0.8). EndIf.
+  If (Down="yes") Or (KeyS="yes") Then. Push3D("hero", 0, 0, 0.8). EndIf.
+  If Space="yes" Then. Hop3D("hero", 11). EndIf.
+
+  Show3D().
+EndRepeat.` },
     { id:'physics', title:'Physics Demo', code:
 `// Built-in 2D Physics Engine! Just write Include("physics").
 Include("physics").
@@ -2504,7 +2972,7 @@ Print("Loaded: " + Saved).
 EndClick.` }
   ];
 
-  const KL = { version:'28.3', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
+  const KL = { version:'28.4', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
     run(source, host) { const c = compile(source); if (!c.ok) return { done: Promise.resolve(c), stop() {} }; return start(c.program, host); } };
   return KL;
 })();
@@ -2838,7 +3306,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     Book:'Name', Put:'Book, "k", val', Look:'Book, "k", Out', FromJSON:'text, Out', ToJSON:'Name, Out',
     NestList:'Parent, Child', NestBook:'Parent, "k", Child', Pick:'Root, "path", Out',
     JoinText:'a, b, Out', AddNums:'a, b, Out', Include:'"file"', Fetch:'"https://", Out, "path"',
-    Sprite:'"id", x, y, w, h, look', Physics:'"id", "circle"', Solid:'"id"', Gravity:'980', Walls:'"on"', Bounce:'"id", 0.8', Friction:'"id", 0.86', Mass:'"id", 2', Push:'"id", fx, fy', SetSpeed:'"id", vx, vy', GetSpeed:'"id", Vx, Vy', Hop:'"id", 460', OnGround:'"id", Out', Colliding:'"a", "b", Out', PhysicsOff:'"id"', PhysicsStep:'0.016', Touch:'X, Y, Down', Key:'"ArrowLeft", Out', Sound:'"coin"', Beep:'freq, ms',
+    Sprite:'"id", x, y, w, h, look', Physics:'"id", "circle"', Solid:'"id"', Gravity:'980', Walls:'"on"', Bounce:'"id", 0.8', Friction:'"id", 0.86', Mass:'"id", 2', Push:'"id", fx, fy', SetSpeed:'"id", vx, vy', GetSpeed:'"id", Vx, Vy', Hop:'"id", 460', OnGround:'"id", Out', Colliding:'"a", "b", Out', PhysicsOff:'"id"', PhysicsStep:'0.016', World3D:'420, 280', Camera3D:'x, y, z, lx, ly, lz', Sky3D:'"#0b1120"', Hud3D:'"text"', Box3D:'"id", x, y, z, w, h, d, "color"', Sphere3D:'"id", x, y, z, r, "color"', Floor3D:'"id", x, y, z, w, h, d, "color"', Solid3D:'"id"', Physics3D:'"id"', Physics3DOff:'"id"', Gravity3D:'-20', Bounce3D:'"id", 0.85', Friction3D:'"id", 0.86', Mass3D:'"id", 2', Push3D:'"id", fx, fy, fz', SetSpeed3D:'"id", vx, vy, vz', GetSpeed3D:'"id", Vx, Vy, Vz', Place3D:'"id", x, y, z', Pos3D:'"id", X, Y, Z', Hop3D:'"id", 11', OnGround3D:'"id", Out', Colliding3D:'"a", "b", Out', Delete3D:'"id"', Show3D:'', PhysicsStep3D:'0.016', Touch:'X, Y, Down', Key:'"ArrowLeft", Out', Sound:'"coin"', Beep:'freq, ms',
     TextInput:'"id", "placeholder"', Choice:'"id", "val:Label", ...', Button:'"Label"', Screen:'"Title"', Style:'CSS', OnClick:'"Label"', Read:'"id", Out', SetText:'"id", val',
     Random:'low, high, Out', Library:'"https://cdn..."', Class:'Name(fields)', New:'Class obj(args)', Tell:'obj fn(args)'
   };
@@ -3477,7 +3945,8 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   $('btn-logout').onclick = () => { saveCode(); stopSession(); store.del('klang_session'); user = null; encKey = null; projCache = {}; closeMenu(); closeHome(); $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); $('auth-pass').value = ''; $('auth-user').focus(); };
 
   const REF = [
-    ['What is new in v28.3', 'Built-in 2D Physics Engine! Write Include("physics"). and your game immediately gets gravity, bouncing, friction, mass, solid floors/walls, box & circle collisions, and smart grounded hopping — all stepping automatically inside Frame(). Try Examples → Physics Demo!', 'Include("physics").\nSprite("floor", 0, 180, 400, 20, "#22c55e").\nSolid("floor").\nSprite("ball", 180, 20, 30, 30, "#38bdf8").\nPhysics("ball", "circle").\nBounce("ball", 0.85).'],
+    ['What is new in v28.4', 'Built-in 3D Physics Engine! Just write Include("physics3d"). and Box3D/Sphere3D automatically get real 3D gravity, bouncing, friction, mass, stacking, rolling spin & grounded Hop3D() — with ZERO JavaScript! Also exposes usePhysics3D() inside JS. + use3D(). Try Examples → 3D Physics Demo!', 'Include("physics3d").\nWorld3D(420, 280).\nFloor3D("ground", 0, 0, 0, 14, 1, 14, "#22c55e").\nSphere3D("ball", 0, 6, 0, 0.75, "#38bdf8").\nBounce3D("ball", 0.85).\nRepeat(99999).\nShow3D().\nEndRepeat.'],
+    ['3D Physics Engine (built-in)', 'Include("physics3d"). turns on automatic 3D physics for Box3D & Sphere3D (Floor3D is solid). Commands: World3D(w,h), Sky3D(color), Camera3D(x,y,z,lx,ly,lz), Hud3D(text), Floor3D(id,x,y,z,w,h,d,color), Box3D(id,x,y,z,w,h,d,color), Sphere3D(id,x,y,z,r,color), Solid3D(id), Physics3D(id), Physics3DOff(id), Gravity3D(y|x,y,z), Bounce3D(id,0-1), Friction3D(id,0-1), Mass3D(id,n), Push3D(id,fx,fy,fz), SetSpeed3D(id,vx,vy,vz), GetSpeed3D(id,Vx,Vy,Vz), Place3D(id,x,y,z), Pos3D(id,X,Y,Z), Hop3D(id,power), OnGround3D(id,Out), Colliding3D(a,b,Out), Delete3D(id), Show3D(), PhysicsStep3D(dt). In JS., usePhysics3D() works directly with Three.js meshes!', 'JS.\nconst { THREE, scene, render } = await use3D();\nconst phys = usePhysics3D({ floorY: 0 });\nconst ball = new THREE.Mesh(new THREE.SphereGeometry(0.6), new THREE.MeshNormalMaterial());\nball.position.y = 5; scene.add(ball);\nphys.add(ball, { shape: "sphere", radius: 0.6, bounce: 0.85 });\nframe(() => { phys.step(); render(); });\nEndJS.'],
     ['Physics engine (built-in)', 'Include("physics"). turns physics on (works offline, even in single-file projects & exported HTML5/APKs). Commands: Physics(id, "box"|"circle"), Solid(id), Gravity(y) or Gravity(x, y), Walls("on"|"off"|"bounce"), Bounce(id, 0-1), Friction(id, 0-1), Mass(id, n), Push(id, fx, fy), SetSpeed(id, vx, vy), GetSpeed(id, Vx, Vy), Hop(id, power), OnGround(id, Out), Colliding(a, b, Out), PhysicsOff(id), PhysicsStep(dt). Physics steps automatically every Frame()!', 'Include("physics").\nGravity(800).\nWalls("bounce").\nSprite("b", 80, 40, 28, 28, "gold").\nPhysics("b", "circle").\nSetSpeed("b", 180, 0).'],
     ['Nested data & JSON', 'FromJSON(text, Out) turns JSON into a Book or List. ToJSON(Name, Out) turns a Book or List into JSON text. NestList(Parent, Child) and NestBook(Parent, "key", Child) store lists/books inside each other. Pick(Root, "path.1.name", Out) reads nested values (lists start at 1).', 'FromJSON("{\\"players\\":[{\\"name\\":\\"Ada\\"}]}", Data).\nPick(Data, "players.1.name", Who).\nPrint(Who).'],
     ['Multi-file projects & Safety', 'Add tabs with + File above the editor and pull them in with Include("name"). Version History and Export/Import Backup live in Home. Local profiles use PBKDF2 + AES-GCM when available. Imported JS./Library() code asks permission before running, and Page. runs in a sandboxed iframe with validated storage.', '// In helpers.klang:\nMake Greet(n).\nGive("Hi " & n).\nEndMake.\n// In main.klang:\nInclude("helpers").\nDo Greet("Sam") Into Msg.\nPrint(Msg).'],
