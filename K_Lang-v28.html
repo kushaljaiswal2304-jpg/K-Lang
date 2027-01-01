@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0a0c">
-<title>K-Lang v28.2 IDE</title>
+<title>K-Lang v28.3 IDE</title>
 <style>
   :root {
     color-scheme: dark;
@@ -200,7 +200,7 @@
 <div id="auth" class="auth">
   <form class="auth-box glass" id="auth-form" autocomplete="off">
     <div class="brand"><span class="mark">K</span>-Lang</div>
-    <p class="auth-sub">Easy plain-English coding anywhere. Version 28.2.</p>
+    <p class="auth-sub">Easy plain-English coding anywhere. Version 28.3.</p>
     <label class="field"><span>Local profile name</span><input id="auth-user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>
     <label class="field"><span>Passcode (min 4 chars)</span><input id="auth-pass" type="password" maxlength="64"></label>
     <p class="auth-msg" id="auth-msg" role="alert"></p>
@@ -212,7 +212,7 @@
 <!-- ============ APP ============ -->
 <div id="app" class="app hidden">
   <header class="bar glass">
-    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v28.2</small></div>
+    <div class="logo"><span class="mark">K</span><span>-Lang</span><small>v28.3</small></div>
     <nav class="tabs" role="tablist" aria-label="View">
       <button id="tab-code" role="tab" aria-selected="true">Code</button>
       <button id="tab-output" role="tab" aria-selected="false">Output</button>
@@ -459,7 +459,8 @@ const KLang = (function () {
     resetall:{name:'ResetAll',min:0,max:0},
     readpixels:{name:'ReadPixels',min:5,max:5,sig:'vvvvn'},
     textwidth:{name:'TextWidth',min:2,max:3,sig:'vnv'},
-    random:{name:'Random',min:3,max:3,sig:'vvn'}, list:{name:'List',min:1,max:1,sig:'n'}, add:{name:'Add',min:2,max:2,sig:'nv'}, get:{name:'Get',min:3,max:3,sig:'nvn'}, set:{name:'Set',min:3,max:3,sig:'nvv'}, remove:{name:'Remove',min:2,max:2,sig:'nv'}, size:{name:'Size',min:2,max:2,sig:'nn'}, savelist:{name:'SaveList',min:2,max:2,sig:'vn'}, loadlist:{name:'LoadList',min:2,max:2,sig:'vn'}, sprite:{name:'Sprite',min:6,max:6,sig:'vvvvvv'}, move:{name:'Move',min:3,max:3,sig:'vvv'}, place:{name:'Place',min:3,max:3,sig:'vvv'}, position:{name:'Position',min:3,max:3,sig:'vnn'}, delete:{name:'Delete',min:1,max:1,sig:'v'}, showsprites:{name:'ShowSprites',min:0,max:0,sig:''}, touching:{name:'Touching',min:3,max:3,sig:'vvn'}, key:{name:'Key',min:2,max:2,sig:'vn'}, touch:{name:'Touch',min:3,max:3,sig:'nnn'}, beep:{name:'Beep',min:2,max:2,sig:'vv'}, sound:{name:'Sound',min:1,max:1,sig:'v'}, music:{name:'Music',min:1,max:1,sig:'v'}, stopsound:{name:'StopSound',min:0,max:0,sig:''}, frame:{name:'Frame',min:0,max:0,sig:''}, stopgame:{name:'StopGame',min:0,max:0,sig:''}
+    random:{name:'Random',min:3,max:3,sig:'vvn'}, list:{name:'List',min:1,max:1,sig:'n'}, add:{name:'Add',min:2,max:2,sig:'nv'}, get:{name:'Get',min:3,max:3,sig:'nvn'}, set:{name:'Set',min:3,max:3,sig:'nvv'}, remove:{name:'Remove',min:2,max:2,sig:'nv'}, size:{name:'Size',min:2,max:2,sig:'nn'}, savelist:{name:'SaveList',min:2,max:2,sig:'vn'}, loadlist:{name:'LoadList',min:2,max:2,sig:'vn'}, sprite:{name:'Sprite',min:6,max:6,sig:'vvvvvv'}, move:{name:'Move',min:3,max:3,sig:'vvv'}, place:{name:'Place',min:3,max:3,sig:'vvv'}, position:{name:'Position',min:3,max:3,sig:'vnn'}, delete:{name:'Delete',min:1,max:1,sig:'v'}, showsprites:{name:'ShowSprites',min:0,max:0,sig:''}, touching:{name:'Touching',min:3,max:3,sig:'vvn'}, key:{name:'Key',min:2,max:2,sig:'vn'}, touch:{name:'Touch',min:3,max:3,sig:'nnn'}, beep:{name:'Beep',min:2,max:2,sig:'vv'}, sound:{name:'Sound',min:1,max:1,sig:'v'}, music:{name:'Music',min:1,max:1,sig:'v'}, stopsound:{name:'StopSound',min:0,max:0,sig:''}, frame:{name:'Frame',min:0,max:0,sig:''}, stopgame:{name:'StopGame',min:0,max:0,sig:''},
+    physics:{name:'Physics',min:1,max:2,sig:'vv'}, solid:{name:'Solid',min:1,max:1,sig:'v'}, gravity:{name:'Gravity',min:1,max:2,sig:'vv'}, walls:{name:'Walls',min:1,max:1,sig:'v'}, bounce:{name:'Bounce',min:2,max:2,sig:'vv'}, friction:{name:'Friction',min:2,max:2,sig:'vv'}, mass:{name:'Mass',min:2,max:2,sig:'vv'}, push:{name:'Push',min:3,max:3,sig:'vvv'}, setspeed:{name:'SetSpeed',min:3,max:3,sig:'vvv'}, getspeed:{name:'GetSpeed',min:3,max:3,sig:'vnn'}, hop:{name:'Hop',min:2,max:2,sig:'vv'}, onground:{name:'OnGround',min:2,max:2,sig:'vn'}, colliding:{name:'Colliding',min:3,max:3,sig:'vvn'}, physicsoff:{name:'PhysicsOff',min:1,max:1,sig:'v'}, physicsstep:{name:'PhysicsStep',min:0,max:1,sig:'v'}
   };
   const CONTROL = ['If','Then','Otherwise','EndIf','EndClick','While','EndWhile','EndRepeat','Until','EndUntil','Check','When','EndCheck','Firstly','So','Now','OrIf','Make','EndMake','Do','Give','Leave','StopLoop','Skip','For','EndFor','Try','IfError','EndTry','MustBe','Shared','Private','Class','Extends','New','Method','EndMethod','Tell','Use','Page','EndPage','Screen','EndScreen','Style','EndStyle','EndSection','Include'];
   /* word, number, list and book commands. sig: v = value, n = name */
@@ -992,6 +993,7 @@ const KLang = (function () {
     const files = opts.files || null, entryFile = opts.file || 'main.klang';
     const flat = [], errors = [], warnings = [], jsBlocks = [], libUrls = [];
     const included = new Set([entryFile.toLowerCase()]);
+    let usesPhysics = false;
 
     function scanSource(srcText, fileName, stack) {
       const lines = normalize(srcText).split('\n'), exact = String(srcText).replace(/\r\n?/g, '\n').split('\n');
@@ -1048,6 +1050,7 @@ const KLang = (function () {
           if (inc) {
             const rawName = parseStr(inc[1].trim());
             if (!rawName) { errors.push({ line: ln, file: fileName, msg: 'Include needs a file name in "quotes", like Include("helpers").' }); return; }
+            if (rawName.toLowerCase() === 'physics') { usesPhysics = true; return; }
             if (!files) { errors.push({ line: ln, file: fileName, msg: `Include("${rawName}") needs a project with multiple files.` }); return; }
             const want = rawName.endsWith('.klang') ? rawName : rawName + '.klang';
             const matchKey = Object.keys(files).find(k => k.toLowerCase() === rawName.toLowerCase() || k.toLowerCase() === want.toLowerCase());
@@ -1453,7 +1456,7 @@ const KLang = (function () {
         walk(f.body);
         found.filter(n => !declared.has(n.name)).forEach(n => warnings.push({ line: n.line, msg: `Inside Make, ${n.name} is a new private copy. To change the outside one, write Shared ${n.name}. first.` }));
       }
-      return { ok: true, program: { body: r.body, handlers, funcs, classes, jsBlocks, libUrls, warnings, entryFile } };
+      return { ok: true, program: { body: r.body, handlers, funcs, classes, jsBlocks, libUrls, warnings, entryFile, usesPhysics } };
     } catch (e) {
       if (e instanceof KError) return { ok: false, errors: [{ line: e.line, msg: e.message }] };
       if (e instanceof RangeError) return { ok: false, errors: [{ line: 0, msg: 'Too many blocks inside each other. Try making your program flatter.' }] };
@@ -1607,6 +1610,160 @@ const KLang = (function () {
     }
     async function loop(body) { try { await execBlock(body); } catch (e) { if (e instanceof Sig && e.kind === 'skip') return true; if (e instanceof Sig && e.kind === 'stoploop') return false; throw e; } return true; }
     const sprites = new Map(), images = new Map(), failedImages = new Set(), held = new Set(), touch = { x:0, y:0, down:false };
+    /* ---------- built-in 2D physics engine (Include("physics").) ---------- */
+    const phys = {
+      on: Boolean(program.usesPhysics),
+      gx: 0,
+      gy: 980,
+      walls: 'on', // 'on' | 'off' | 'bounce'
+      bodies: new Map(),
+      pairs: new Set(),
+      lastTs: 0
+    };
+    const pClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const ensureBody = (id, dynamic, shape) => {
+      phys.on = true;
+      let b = phys.bodies.get(id);
+      if (!b) {
+        b = { id, dynamic: Boolean(dynamic), shape: shape || 'box', vx: 0, vy: 0, mass: dynamic ? 1 : 0, invMass: dynamic ? 1 : 0, bounce: dynamic ? 0.35 : 0, friction: 0.88, drag: 0.015, grounded: false };
+        phys.bodies.set(id, b);
+      } else {
+        b.dynamic = Boolean(dynamic);
+        b.invMass = b.dynamic ? 1 / Math.max(b.mass || 1, 0.05) : 0;
+        if (b.dynamic && (!b.mass || b.mass <= 0)) b.mass = 1;
+        if (shape) b.shape = shape;
+      }
+      return b;
+    };
+    function detectPair(a, oa, b, ob) {
+      if (a.shape === 'circle' && b.shape === 'circle') {
+        const rA = Math.min(oa.w, oa.h) * 0.5, rB = Math.min(ob.w, ob.h) * 0.5;
+        const dx = (ob.x + ob.w * 0.5) - (oa.x + oa.w * 0.5);
+        const dy = (ob.y + ob.h * 0.5) - (oa.y + oa.h * 0.5);
+        const rs = rA + rB, d2 = dx * dx + dy * dy;
+        if (d2 >= rs * rs) return null;
+        const d = Math.sqrt(d2);
+        return d < 1e-6 ? { nx: 0, ny: -1, pen: rs } : { nx: dx / d, ny: dy / d, pen: rs - d };
+      }
+      if (a.shape === 'circle' || b.shape === 'circle') {
+        const flip = b.shape === 'circle';
+        const oc = flip ? ob : oa, bx = flip ? oa : ob;
+        const r = Math.min(oc.w, oc.h) * 0.5;
+        const cx = oc.x + oc.w * 0.5, cy = oc.y + oc.h * 0.5;
+        const px = pClamp(cx, bx.x, bx.x + bx.w), py = pClamp(cy, bx.y, bx.y + bx.h);
+        let dx = px - cx, dy = py - cy, d2 = dx * dx + dy * dy;
+        let nx = 0, ny = 0, pen = 0;
+        if (d2 > 1e-8) {
+          if (d2 >= r * r) return null;
+          const d = Math.sqrt(d2);
+          nx = dx / d; ny = dy / d; pen = r - d;
+        } else {
+          // Circle center is inside the box: push out along nearest edge
+          const dl = cx - bx.x, dr = (bx.x + bx.w) - cx, dt = cy - bx.y, db = (bx.y + bx.h) - cy;
+          const m = Math.min(dl, dr, dt, db);
+          if (m === dt) { nx = 0; ny = 1; pen = dt + r; }
+          else if (m === db) { nx = 0; ny = -1; pen = db + r; }
+          else if (m === dl) { nx = 1; ny = 0; pen = dl + r; }
+          else { nx = -1; ny = 0; pen = dr + r; }
+        }
+        return flip ? { nx: -nx, ny: -ny, pen } : { nx, ny, pen };
+      }
+      const dx = (ob.x + ob.w * 0.5) - (oa.x + oa.w * 0.5);
+      const dy = (ob.y + ob.h * 0.5) - (oa.y + oa.h * 0.5);
+      const ox = (oa.w + ob.w) * 0.5 - Math.abs(dx);
+      const oy = (oa.h + ob.h) * 0.5 - Math.abs(dy);
+      if (ox <= 0 || oy <= 0) return null;
+      return ox < oy
+        ? { nx: dx < 0 ? -1 : 1, ny: 0, pen: ox }
+        : { nx: 0, ny: dy < 0 ? -1 : 1, pen: oy };
+    }
+    function stepPhysics(dt) {
+      if (!phys.on || !phys.bodies.size) return;
+      const clampedDt = pClamp(dt, 0.001, 0.05);
+      const substeps = 4, h = clampedDt / substeps;
+      const W = (host.canvas.el && host.canvas.el.width) || 400;
+      const H = (host.canvas.el && host.canvas.el.height) || 200;
+      phys.pairs.clear();
+      // Drop bodies whose sprite was deleted
+      for (const id of [...phys.bodies.keys()]) if (!sprites.has(id)) phys.bodies.delete(id);
+      const list = [...phys.bodies.values()];
+      for (const b of list) b.grounded = false;
+      for (let st = 0; st < substeps; st++) {
+        // 1. Integrate forces & velocities
+        for (const b of list) {
+          if (!b.dynamic) continue;
+          const o = sprites.get(b.id); if (!o) continue;
+          const air = Math.pow(1 - pClamp(b.drag, 0, 0.5), h * 60);
+          b.vx = (b.vx + phys.gx * h) * air;
+          b.vy = (b.vy + phys.gy * h) * air;
+          o.x += b.vx * h;
+          o.y += b.vy * h;
+        }
+        // 2. Canvas walls / floor
+        if (phys.walls !== 'off') {
+          const isBounce = phys.walls === 'bounce';
+          for (const b of list) {
+            if (!b.dynamic) continue;
+            const o = sprites.get(b.id); if (!o) continue;
+            const e = isBounce ? Math.max(0.8, b.bounce) : b.bounce;
+            if (o.x < 0) { o.x = 0; if (b.vx < 0) b.vx = Math.abs(b.vx) < 35 && !isBounce ? 0 : -b.vx * e; }
+            if (o.x + o.w > W) { o.x = Math.max(0, W - o.w); if (b.vx > 0) b.vx = Math.abs(b.vx) < 35 && !isBounce ? 0 : -b.vx * e; }
+            if (o.y < 0) { o.y = 0; if (b.vy < 0) b.vy = Math.abs(b.vy) < 35 && !isBounce ? 0 : -b.vy * e; }
+            if (o.y + o.h > H) {
+              o.y = Math.max(0, H - o.h);
+              if (b.vy > 0) b.vy = Math.abs(b.vy) < 40 && !isBounce ? 0 : -b.vy * e;
+              b.grounded = true;
+              b.vx *= Math.pow(pClamp(b.friction, 0, 1), h * 60);
+              if (Math.abs(b.vx) < 1.5) b.vx = 0;
+            }
+          }
+        }
+        // 3. Body-vs-body collisions
+        for (let i = 0; i < list.length; i++) {
+          const a = list[i], oa = sprites.get(a.id); if (!oa) continue;
+          for (let j = i + 1; j < list.length; j++) {
+            const b = list[j], ob = sprites.get(b.id); if (!ob) continue;
+            const invSum = a.invMass + b.invMass;
+            if (invSum === 0) continue;
+            const col = detectPair(a, oa, b, ob);
+            if (!col) continue;
+            phys.pairs.add(a.id + '\0' + b.id);
+            phys.pairs.add(b.id + '\0' + a.id);
+            const { nx, ny, pen } = col;
+            // Positional correction
+            const corr = pen / invSum;
+            if (a.dynamic) { oa.x -= nx * corr * a.invMass; oa.y -= ny * corr * a.invMass; }
+            if (b.dynamic) { ob.x += nx * corr * b.invMass; ob.y += ny * corr * b.invMass; }
+            if (a.dynamic && ny > 0.5) a.grounded = true;
+            if (b.dynamic && ny < -0.5) b.grounded = true;
+            // Velocity impulse
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+            const rvn = rvx * nx + rvy * ny;
+            if (rvn < 0) {
+              const e = -rvn < 40 ? 0 : Math.max(a.bounce, b.bounce);
+              const imp = -(1 + e) * rvn / invSum;
+              if (a.dynamic) { a.vx -= imp * a.invMass * nx; a.vy -= imp * a.invMass * ny; }
+              if (b.dynamic) { b.vx += imp * b.invMass * nx; b.vy += imp * b.invMass * ny; }
+            }
+            // Surface friction when standing on top of another body
+            if (Math.abs(ny) > 0.5) {
+              const f = Math.pow(pClamp(Math.sqrt(a.friction * b.friction), 0, 1), h * 60);
+              if (a.dynamic && ny > 0.5) {
+                const rel = a.vx - b.vx;
+                a.vx = b.vx + rel * f;
+                if (Math.abs(a.vx - b.vx) < 1.5) a.vx = b.vx;
+              }
+              if (b.dynamic && ny < -0.5) {
+                const rel = b.vx - a.vx;
+                b.vx = a.vx + rel * f;
+                if (Math.abs(b.vx - a.vx) < 1.5) b.vx = a.vx;
+              }
+            }
+          }
+        }
+      }
+    }
+
     let listening = false, music = null;
     const hush = () => { if (music) music.pause(); music = null; };
     rt.cleanups.push(hush);
@@ -1656,11 +1813,11 @@ const KLang = (function () {
         case 'Move': { const o = sp(0); o.x += nm(1); o.y += nm(2); break; }
         case 'Place': { const o = sp(0); o.x = nm(1); o.y = nm(2); break; }
         case 'Position': { const o = sp(0); put(a[1], o.x); put(a[2], o.y); break; }
-        case 'Delete': sprites.delete(val(0)); break;
+        case 'Delete': { const id = val(0); sprites.delete(id); phys.bodies.delete(id); break; }
         case 'Touching': { const p = sp(0), q = sp(1); put(a[2], yes(p.x < q.x + q.w && p.x + p.w > q.x && p.y < q.y + q.h && p.y + p.h > q.y)); break; }
         case 'ShowSprites': {
           const c = host.canvas.ctx; c.save(); c.textAlign = 'left';
-          for (const o of sprites.values()) {
+          for (const [sid, o] of sprites.entries()) {
             if (/^(https?:|data:image\/)/i.test(o.look)) {
               if (failedImages.has(o.look)) continue;
               let im = images.get(o.look);
@@ -1673,7 +1830,12 @@ const KLang = (function () {
               }
               if (im.complete && im.naturalWidth) c.drawImage(im, o.x, o.y, o.w, o.h);
             }
-            else if (CSS.supports('color', o.look)) { c.fillStyle = o.look; c.fillRect(o.x, o.y, o.w, o.h); }
+            else if (CSS.supports('color', o.look)) {
+              c.fillStyle = o.look;
+              const pb = phys.bodies.get(sid);
+              if (pb && pb.shape === 'circle') { c.beginPath(); c.arc(o.x + o.w * 0.5, o.y + o.h * 0.5, Math.min(o.w, o.h) * 0.5, 0, Math.PI * 2); c.fill(); }
+              else c.fillRect(o.x, o.y, o.w, o.h);
+            }
             else { c.font = o.h + 'px sans-serif'; c.textBaseline = 'top'; c.fillText(o.look, o.x, o.y, o.w); }
           }
           c.restore(); break;
@@ -1688,7 +1850,78 @@ const KLang = (function () {
         }
         case 'Music': hush(); music = new Audio(val(0)); music.loop = true; music.play().catch(() => host.error(line, 'Could not play that music address.')); break;
         case 'StopSound': hush(); break;
-        case 'Frame': { let t; do { t = await new Promise(res => requestAnimationFrame(res)); if (rt.stopped) throw new Stop(); } while (t && t - lastFrame < 15); lastFrame = t || 0; framed = lastPause = Date.now(); break; }
+        case 'Frame': { let t; do { t = await new Promise(res => requestAnimationFrame(res)); if (rt.stopped) throw new Stop(); } while (t && t - lastFrame < 15); const dt = phys.lastTs && t ? (t - phys.lastTs) / 1000 : 1 / 60; phys.lastTs = t || 0; lastFrame = t || 0; if (phys.on) stepPhysics(dt); framed = lastPause = Date.now(); break; }
+        case 'Physics': {
+          const id = val(0); sp(0);
+          const shape = a[1] ? val(1).toLowerCase() : 'box';
+          if (shape !== 'box' && shape !== 'circle') throw new KError(line, 'Physics shape must be "box" or "circle".');
+          ensureBody(id, true, shape); break;
+        }
+        case 'Solid': { const id = val(0); sp(0); ensureBody(id, false, 'box'); break; }
+        case 'Gravity': {
+          phys.on = true;
+          if (a[1]) { phys.gx = nm(0); phys.gy = nm(1); }
+          else { phys.gx = 0; phys.gy = nm(0); }
+          break;
+        }
+        case 'Walls': {
+          phys.on = true;
+          const mode = val(0).toLowerCase();
+          if (!['on', 'off', 'bounce'].includes(mode)) throw new KError(line, 'Walls must be "on", "off" or "bounce".');
+          phys.walls = mode; break;
+        }
+        case 'Bounce': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id) || ensureBody(id, true, 'box');
+          b.bounce = pClamp(nm(1), 0, 1.2); break;
+        }
+        case 'Friction': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id) || ensureBody(id, true, 'box');
+          b.friction = pClamp(nm(1), 0, 1); break;
+        }
+        case 'Mass': {
+          const id = val(0); sp(0);
+          const m = nm(1); if (m <= 0) throw new KError(line, 'Mass must be greater than 0.');
+          const b = phys.bodies.get(id) || ensureBody(id, true, 'box');
+          b.mass = m; b.invMass = b.dynamic ? 1 / m : 0; break;
+        }
+        case 'Push': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id) || ensureBody(id, true, 'box');
+          if (b.dynamic) { b.vx += nm(1) * b.invMass; b.vy += nm(2) * b.invMass; }
+          break;
+        }
+        case 'SetSpeed': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id) || ensureBody(id, true, 'box');
+          if (b.dynamic) { b.vx = nm(1); b.vy = nm(2); }
+          break;
+        }
+        case 'GetSpeed': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id);
+          put(a[1], b ? Math.round(b.vx * 100) / 100 : 0);
+          put(a[2], b ? Math.round(b.vy * 100) / 100 : 0);
+          break;
+        }
+        case 'Hop': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id) || ensureBody(id, true, 'box');
+          if (b.dynamic && b.grounded) { b.vy = -Math.abs(nm(1)); b.grounded = false; }
+          break;
+        }
+        case 'OnGround': {
+          const id = val(0); sp(0);
+          const b = phys.bodies.get(id);
+          put(a[1], yes(Boolean(b && b.grounded))); break;
+        }
+        case 'Colliding': {
+          const idA = val(0), idB = val(1); sp(0); sp(1);
+          put(a[2], yes(phys.pairs.has(idA + '\0' + idB))); break;
+        }
+        case 'PhysicsOff': { phys.bodies.delete(val(0)); break; }
+        case 'PhysicsStep': { phys.on = true; stepPhysics(a[0] ? nm(0) : 1 / 60); break; }
         case 'StopGame': rt.stop(); throw new Stop();
       }
     }
@@ -2179,6 +2412,58 @@ Otherwise.
 Print("Too low!").
 EndIf.
 EndIf.` },
+    { id:'physics', title:'Physics Demo', code:
+`// Built-in 2D Physics Engine! Just write Include("physics").
+Include("physics").
+Setup(400, 260).
+
+// Solid floor & floating platform
+Sprite("ground", 0, 232, 400, 28, "#22c55e").
+Solid("ground").
+Sprite("plat", 230, 158, 120, 16, "#64748b").
+Solid("plat").
+
+// Player hero (move with Arrow keys or tap canvas, Space to hop!)
+Sprite("hero", 60, 140, 30, 30, "🦸").
+Physics("hero").
+Bounce("hero", 0.15).
+Friction("hero", 0.86).
+
+// Bouncy circle ball & heavy crate
+Sprite("ball", 260, 40, 28, 28, "#38bdf8").
+Physics("ball", "circle").
+Bounce("ball", 0.85).
+
+Sprite("crate", 155, 80, 32, 32, "📦").
+Physics("crate").
+Mass("crate", 2).
+Bounce("crate", 0.25).
+
+Print("Physics ready! Use ← → + Space (or tap screen).").
+Repeat(99999).
+  Key("ArrowLeft", Left).
+  Key("ArrowRight", Right).
+  Key(" ", Space).
+  Key("ArrowUp", Up).
+  Touch(Tx, Ty, Down).
+
+  If Left="yes" Then. Push("hero", -26, 0). EndIf.
+  If Right="yes" Then. Push("hero", 26, 0). EndIf.
+  If (Space="yes") Or (Up="yes") Then. Hop("hero", 460). EndIf.
+
+  If Down="yes" Then.
+    If Tx<180 Then. Push("hero", -22, 0). EndIf.
+    If Tx>220 Then. Push("hero", 22, 0). EndIf.
+    If Ty<160 Then. Hop("hero", 460). EndIf.
+  EndIf.
+
+  Color("#0f172a").
+  Draw(0, 0, 400, 260).
+  ShowSprites().
+  Color("#94a3b8").
+  Text("Arrows/Tap: move · Space: hop", 10, 10, 13).
+  Frame().
+EndRepeat.` },
     { id:'canvas', title:'Canvas art', code:
 `Setup(400, 220).
 Color("#1e1b4b").
@@ -2219,7 +2504,7 @@ Print("Loaded: " + Saved).
 EndClick.` }
   ];
 
-  const KL = { version:'28.2', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
+  const KL = { version:'28.3', compile, start, examples, fmtNum, commandNames: COMMAND_NAMES, highlightNames: HIGHLIGHT_NAMES, controlWords: CONTROL,
     run(source, host) { const c = compile(source); if (!c.ok) return { done: Promise.resolve(c), stop() {} }; return start(c.program, host); } };
   return KL;
 })();
@@ -2553,7 +2838,7 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
     Book:'Name', Put:'Book, "k", val', Look:'Book, "k", Out', FromJSON:'text, Out', ToJSON:'Name, Out',
     NestList:'Parent, Child', NestBook:'Parent, "k", Child', Pick:'Root, "path", Out',
     JoinText:'a, b, Out', AddNums:'a, b, Out', Include:'"file"', Fetch:'"https://", Out, "path"',
-    Sprite:'"id", x, y, w, h, look', Touch:'X, Y, Down', Key:'"ArrowLeft", Out', Sound:'"coin"', Beep:'freq, ms',
+    Sprite:'"id", x, y, w, h, look', Physics:'"id", "circle"', Solid:'"id"', Gravity:'980', Walls:'"on"', Bounce:'"id", 0.8', Friction:'"id", 0.86', Mass:'"id", 2', Push:'"id", fx, fy', SetSpeed:'"id", vx, vy', GetSpeed:'"id", Vx, Vy', Hop:'"id", 460', OnGround:'"id", Out', Colliding:'"a", "b", Out', PhysicsOff:'"id"', PhysicsStep:'0.016', Touch:'X, Y, Down', Key:'"ArrowLeft", Out', Sound:'"coin"', Beep:'freq, ms',
     TextInput:'"id", "placeholder"', Choice:'"id", "val:Label", ...', Button:'"Label"', Screen:'"Title"', Style:'CSS', OnClick:'"Label"', Read:'"id", Out', SetText:'"id", val',
     Random:'low, high, Out', Library:'"https://cdn..."', Class:'Name(fields)', New:'Class obj(args)', Tell:'obj fn(args)'
   };
@@ -3192,7 +3477,8 @@ if (typeof globalThis !== 'undefined') globalThis.KLang = KLang;
   $('btn-logout').onclick = () => { saveCode(); stopSession(); store.del('klang_session'); user = null; encKey = null; projCache = {}; closeMenu(); closeHome(); $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); $('auth-pass').value = ''; $('auth-user').focus(); };
 
   const REF = [
-    ['What is new in v28.2', 'Major HTML-to-K-Lang converter upgrade! Fixes null DOM / var(--color) / <canvas> / <select> / split JS. runtime crashes. Adds Choice("id", "val:Label", "val2:Label2*") dropdown menus and Screen("Title"). ... EndScreen. (with Style., Canvas, Section, Title, Label, Button, Choice, Class, Css, Library, FontLink & JS.) so complex 3D/WebGL apps like Sky Fleet convert cleanly into readable, playable K-Lang! Also resolves :root CSS variables, merges consecutive JS. fallback blocks, and skips empty wrapper clutter.', 'Choice("mode", "easy:Easy", "normal:Normal*", "hard:Hard").\nButton("Start").\nOnClick("Start").\nRead("mode", M).\nPrint("Mode: " & M).\nEndClick.'],
+    ['What is new in v28.3', 'Built-in 2D Physics Engine! Write Include("physics"). and your game immediately gets gravity, bouncing, friction, mass, solid floors/walls, box & circle collisions, and smart grounded hopping — all stepping automatically inside Frame(). Try Examples → Physics Demo!', 'Include("physics").\nSprite("floor", 0, 180, 400, 20, "#22c55e").\nSolid("floor").\nSprite("ball", 180, 20, 30, 30, "#38bdf8").\nPhysics("ball", "circle").\nBounce("ball", 0.85).'],
+    ['Physics engine (built-in)', 'Include("physics"). turns physics on (works offline, even in single-file projects & exported HTML5/APKs). Commands: Physics(id, "box"|"circle"), Solid(id), Gravity(y) or Gravity(x, y), Walls("on"|"off"|"bounce"), Bounce(id, 0-1), Friction(id, 0-1), Mass(id, n), Push(id, fx, fy), SetSpeed(id, vx, vy), GetSpeed(id, Vx, Vy), Hop(id, power), OnGround(id, Out), Colliding(a, b, Out), PhysicsOff(id), PhysicsStep(dt). Physics steps automatically every Frame()!', 'Include("physics").\nGravity(800).\nWalls("bounce").\nSprite("b", 80, 40, 28, 28, "gold").\nPhysics("b", "circle").\nSetSpeed("b", 180, 0).'],
     ['Nested data & JSON', 'FromJSON(text, Out) turns JSON into a Book or List. ToJSON(Name, Out) turns a Book or List into JSON text. NestList(Parent, Child) and NestBook(Parent, "key", Child) store lists/books inside each other. Pick(Root, "path.1.name", Out) reads nested values (lists start at 1).', 'FromJSON("{\\"players\\":[{\\"name\\":\\"Ada\\"}]}", Data).\nPick(Data, "players.1.name", Who).\nPrint(Who).'],
     ['Multi-file projects & Safety', 'Add tabs with + File above the editor and pull them in with Include("name"). Version History and Export/Import Backup live in Home. Local profiles use PBKDF2 + AES-GCM when available. Imported JS./Library() code asks permission before running, and Page. runs in a sandboxed iframe with validated storage.', '// In helpers.klang:\nMake Greet(n).\nGive("Hi " & n).\nEndMake.\n// In main.klang:\nInclude("helpers").\nDo Greet("Sam") Into Msg.\nPrint(Msg).'],
     ['New drawing words', 'Turn(degrees) spins. Shift(x, y) moves the starting corner. Zoom(amount) makes things bigger. Fade(0 to 1) makes things see-through. Thickness(w) sets line width. Shadow(size, colour) adds a shadow; size 0 turns it off. Erase(x, y, width, height) rubs out an area. AlignText("center") lines up text. TextWidth(words, Name, size) measures text. ShowOnly(x, y, width, height) keeps drawing inside a box. Remember() keeps the current settings and GoBack() brings them back.', 'Remember().\nShift(100, 100).\nTurn(45).\nDraw(-25, -25, 50, 50).\nGoBack().'],
